@@ -1,0 +1,376 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
+
+  --color-bg: #08080a;
+  --color-surface: #121214;
+  --color-surface-raised: #1c1c20;
+  --color-overlay: rgb(12 12 14 / 0.78);
+  --color-fg: #ecece6;
+  --color-muted: #8e8e88;
+  --color-subtle: #6a6a66;
+  --color-primary: #d8d4cc;
+  --color-primary-fg: #08080a;
+  --color-border: rgb(255 255 255 / 0.1);
+  --color-accent: #8aa4b8;
+  --color-ring: #8aa4b8;
+
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  --shadow-border: 0 0 0 1px rgb(255 255 255 / 0.08);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --motion-quick: 150ms;
+  --motion-fast: 250ms;
+  --motion-slow: 400ms;
+  --motion-emphasis: 500ms;
+  --motion-stagger: 40ms;
+  --motion-y-base: 8px;
+
+  --color-tone-warm: #171410;
+  --color-tone-cool: #11151a;
+  --color-tone-ink: #121214;
+  --color-tone-stone: #151512;
+  --color-cat-studio: #8aa4b8;
+  --color-cat-field: #7d9a8c;
+  --color-cat-letters: #a39686;
+  --color-cat-settings: #9aa3ad;
+  --color-cat-keep: #a89a8c;
+}
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .explorer-hud,
+  .inward-hud {
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+    padding-right: 0.75rem;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    padding-left: 0.75rem;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@media (min-width: 640px) {
+  .explorer-hud,
+  .inward-hud {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+}
+
+@keyframes zoom-mark {
+  from {
+    transform: translate(-50%, -50%) scale(0.55);
+    opacity: 0.7;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1.85);
+    opacity: 0;
+  }
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes dialog-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.99);
+  }
+}
+
+.construction-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: color-mix(in oklab, var(--color-bg) 70%, transparent);
+}
+
+.construction-overlay[data-state="open"] {
+  animation: overlay-in var(--motion-fast) var(--ease-smooth-out);
+}
+
+.construction-overlay[data-state="closed"] {
+  animation: overlay-out var(--motion-quick) var(--ease-out);
+}
+
+.construction-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 50;
+  max-height: min(36rem, 85dvh);
+  width: min(32rem, calc(100vw - 1.5rem));
+  overflow-y: auto;
+  padding: 1.25rem;
+  color: var(--color-fg);
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-border);
+  outline: none;
+  transform: translate(-50%, -50%);
+}
+
+.construction-dialog[data-state="open"] {
+  animation: dialog-in var(--motion-fast) var(--ease-smooth-out);
+}
+
+.construction-dialog[data-state="closed"] {
+  animation: dialog-out var(--motion-quick) var(--ease-out);
+}
+
+.inward-room {
+  position: relative;
+  transform-origin: 0 0;
+  background: color-mix(in oklab, var(--color-fg) 4%, var(--color-bg));
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-border);
+  will-change: transform;
+}
+
+.inward-tile {
+  animation: tile-in var(--motion-fast) var(--ease-smooth-out) both;
+}
+
+.inward-tile:nth-child(1) {
+  animation-delay: 0ms;
+}
+.inward-tile:nth-child(2) {
+  animation-delay: var(--motion-stagger);
+}
+.inward-tile:nth-child(3) {
+  animation-delay: calc(2 * var(--motion-stagger));
+}
+.inward-tile:nth-child(4) {
+  animation-delay: calc(3 * var(--motion-stagger));
+}
+.inward-tile:nth-child(5) {
+  animation-delay: calc(4 * var(--motion-stagger));
+}
+.inward-tile:nth-child(6) {
+  animation-delay: calc(5 * var(--motion-stagger));
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-y-base));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.inward-plan {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  height: 42%;
+  overflow: hidden;
+  pointer-events: none;
+  background: rgb(255 255 255 / 0.04);
+  border-radius: var(--radius-md);
+}
+
+.inward-plan-cell {
+  position: absolute;
+  background: rgb(255 255 255 / 0.14);
+  border-radius: var(--radius-xs);
+}
+
+.inward-cardioid {
+  position: absolute;
+  right: 12%;
+  bottom: 14%;
+  width: 38%;
+  height: 48%;
+  pointer-events: none;
+  background: #0c0c0e;
+  border-radius: 70% 50% 55% 60% / 55% 50% 65% 70%;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.earth-mark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--mark) 55%, transparent);
+  background: color-mix(in oklab, var(--mark) 32%, transparent);
+  --mark: var(--color-accent);
+}
+
+.earth-mark[data-cat="studio"] {
+  --mark: var(--color-cat-studio);
+}
+.earth-mark[data-cat="field"] {
+  --mark: var(--color-cat-field);
+}
+.earth-mark[data-cat="letters"] {
+  --mark: var(--color-cat-letters);
+}
+.earth-mark[data-cat="settings"] {
+  --mark: var(--color-cat-settings);
+}
+.earth-mark[data-cat="keep"] {
+  --mark: var(--color-cat-keep);
+}
+
+.earth-mark-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: 10rem;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.earth-mark-live {
+  padding: 1.25rem;
+  pointer-events: auto;
+  cursor: text;
+}
+
+.earth-mark-label-live {
+  top: 0;
+  left: 0;
+  display: flex;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  transform: none;
+  flex-direction: column;
+  text-align: left;
+}
+
+.radar-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.radar-ring {
+  fill: none;
+  stroke: rgb(236 236 230 / 0.12);
+  stroke-width: 1;
+}
+
+.radar-fill {
+  fill: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+}
+
+.radar-axis {
+  stroke: rgb(236 236 230 / 0.22);
+  stroke-width: 1;
+}
+
+.radar-label {
+  fill: var(--color-fg);
+  font-family: var(--font-display);
+  font-size: 12px;
+}
+
+.radar-value {
+  fill: var(--color-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-handle {
+  fill: var(--color-fg);
+  stroke: var(--color-bg);
+  stroke-width: 2;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.radar-handle:active {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

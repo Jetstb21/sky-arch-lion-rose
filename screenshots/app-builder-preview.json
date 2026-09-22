@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Inward",
+      "hasCanvas": true,
+      "bodyTextLen": 269,
+      "bodyTextHash": "31d7f998bd2ed0a1c40b62425954de60a206e05aa3c744b1d4b0bd36fe34e801",
+      "bodyTextPrefix": "Algorithms 42 Systems 42 Data 42 Networks 42 Language 42 Graphic",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Inward",
+      "hasCanvas": true,
+      "bodyTextLen": 258,
+      "bodyTextHash": "2253e460f2bf61171446677cec9f79ab598b914630f110e9537b24cd52366820",
+      "bodyTextPrefix": "Algorithms 42 Systems 42 Data 42 Networks 42 Language 42 Graphic",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}
