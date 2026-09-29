@@ -283,8 +283,53 @@
 .earth-mark[data-cat="settings"] {
   --mark: var(--color-cat-settings);
 }
-.earth-mark[data-cat="keep"] {
-  --mark: var(--color-cat-keep);
+.earth-mark[data-canvas="grid"] {
+  border-radius: 8px;
+  background-color: color-mix(in oklab, var(--mark) 34%, transparent);
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.2) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+.earth-mark[data-canvas="white"] {
+  border-radius: 6px;
+  border-color: rgb(28 28 28 / 0.35);
+  background: #f7f4ee;
+  color: #1c1c1c;
+}
+
+.earth-mark[data-canvas="white"] .text-muted {
+  color: #5e594f;
+}
+
+.photo-chip {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 14px;
+  height: 14px;
+  background:
+    linear-gradient(#1c1c1c 0 0) 0 0 / 6px 6px,
+    linear-gradient(#1c1c1c 0 0) 8px 0 / 6px 6px,
+    linear-gradient(#1c1c1c 0 0) 0 8px / 6px 6px,
+    linear-gradient(#1c1c1c 0 0) 8px 8px / 6px 6px;
+  background-repeat: no-repeat;
+  opacity: 0.8;
+}
+
+.bay-handle {
+  fill: rgb(236 236 230 / 0.9);
+  stroke: rgb(12 12 14 / 0.8);
+  stroke-width: 1;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.bay-label {
+  fill: rgb(236 236 230 / 0.92);
+  font-size: 11px;
+  pointer-events: none;
 }
 
 .earth-mark-label {
@@ -352,6 +397,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+.radar-ledger {
+  fill: var(--color-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-excerpt {
+  fill: var(--color-fg);
+  font-size: 10px;
+}
+
 .radar-handle {
   fill: var(--color-fg);
   stroke: var(--color-bg);
@@ -361,8 +417,39 @@
   touch-action: none;
 }
 
-.radar-handle:active {
-  cursor: grabbing;
+.times-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.times-axis {
+  stroke: rgb(236 236 230 / 0.28);
+  stroke-width: 1;
+}
+
+.times-ghost line,
+.times-ghost path {
+  fill: none;
+  stroke: rgb(236 236 230 / 0.22);
+  stroke-width: 1;
+}
+
+.times-live line,
+.times-live path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+}
+
+.key-seat {
+  fill: rgb(236 236 230 / 0.72);
+}
+
+.key-end {
+  fill: var(--color-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

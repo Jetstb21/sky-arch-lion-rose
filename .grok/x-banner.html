@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: "Special Elite";
+    src: url("./fonts/SpecialElite-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "Courier Prime";
+    src: url("./fonts/CourierPrime-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1200px;
+    height: 264px;
+    overflow: hidden;
+    background: #f3eadf;
+    color: #1a1a1a;
+  }
+  .sheet {
+    width: 1200px;
+    height: 264px;
+    position: relative;
+    background: #f3eadf;
+  }
+  .grain {
+    position: absolute;
+    inset: 0;
+    background-image: url("./paper-grain.png");
+    background-repeat: repeat;
+    pointer-events: none;
+  }
+  .content {
+    position: relative;
+    height: 100%;
+    padding: 28px 40px 62px 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  h1 {
+    font-family: "Special Elite", "Courier Prime", monospace;
+    font-weight: 400;
+    font-size: 56px;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    padding-left: 0.02em;
+    margin: 0 0 14px;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    column-gap: 28px;
+    font-family: "Courier Prime", monospace;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .line { white-space: nowrap; }
+  .n {
+    display: inline-block;
+    width: 2.15em;
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="grain" aria-hidden="true"></div>
+    <div class="content">
+      <h1>INWARD</h1>
+      <div class="columns">
+        <div class="col"><div class="line"><span class="n">1.</span><span class="t">Sit until it quiets</span></div><div class="line"><span class="n">2.</span><span class="t">Say the smaller truth</span></div><div class="line"><span class="n">3.</span><span class="t">Leave a wide margin</span></div></div>
+        <div class="col"><div class="line"><span class="n">4.</span><span class="t">Walk without a map</span></div><div class="line"><span class="n">5.</span><span class="t">Read the page twice</span></div><div class="line"><span class="n">6.</span><span class="t">Keep a low light on</span></div></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

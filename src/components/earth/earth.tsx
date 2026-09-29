@@ -1,7 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EarthHud } from "./hud";
 import { Overlay } from "./overlay";
-import { RadarChart } from "./radar";
+import { BayRing } from "./bays";
+import { Peninsula } from "./peninsula";
+import { KeysPanel } from "./keys";
+import { BackcrossPanel } from "./backcross";
+import { KeyMap } from "./keymap";
 import { MandelbrotRenderer, type RenderQuality } from "@/lib/fractal/renderer";
 import {
   clampIterations,
@@ -22,14 +26,17 @@ import {
 } from "@/lib/earth/cluster";
 import { loadEarth, saveEarth } from "@/lib/earth/store";
 import { EARTH_SEED } from "@/lib/earth/seed";
-import { volumeOf, TOPIC_TONE, type EarthFile } from "@/lib/earth/types";
+import { volumeOf, fileRadius, toneFor, type EarthFile } from "@/lib/earth/types";
+import { TimesTable } from "./times";
+import { YEAR_KEYS, tableIndexForKey } from "@/lib/earth/keys";
+import { peninsulaCards, prepareBay, seatWriting } from "@/lib/earth/bay";
+import { frameTriangle, stepIndex, tableEquation } from "@/lib/earth/table";
 import {
-  axisById,
+  addSpoke,
   harvest,
   loadRadar,
   saveRadar,
-  shouldPinpoint,
-  type RadarValues,
+  type RadarModel,
   type TopicId,
 } from "@/lib/earth/radar";
 
@@ -85,7 +92,7 @@ export function Earth() {
   const filesRef = useRef<EarthFile[]>(EARTH_SEED);
   const placingRef = useRef(false);
   const queryRef = useRef("");
-  const radarRef = useRef<RadarValues>(loadRadar());
+  const radarRef = useRef<RadarModel>(loadRadar());
   const sizeRef = useRef({ w: 1, h: 1 });
   const kickRef = useRef<() => void>(() => {});
 
@@ -98,7 +105,12 @@ export function Earth() {
   const [placing, setPlacing] = useState(false);
   const [placeTopic, setPlaceTopic] = useState<TopicId>("algo");
   const [query, setQuery] = useState("");
-  const [radar, setRadar] = useState<RadarValues>(() => loadRadar());
+  const [radar, setRadar] = useState<RadarModel>(() => loadRadar());
+  const [tableN, setTableN] = useState(1);
+  const [keysOpen, setKeysOpen] = useState(false);
+  const [crossOpen, setCrossOpen] = useState(false);
+  const [keyN, setKeyN] = useState(12);
+  const [compare, setCompare] = useState<EarthFile | null>(null);
 
   filesRef.current = files;
   placingRef.current = placing;
@@ -106,7 +118,7 @@ export function Earth() {
   radarRef.current = radar;
 
   useEffect(() => {
-    setFiles(loadEarth());
+    setFiles(prepareBay(loadEarth()));
     setReady(true);
   }, []);
 
@@ -120,6 +132,15 @@ export function Earth() {
   }, [radar]);
 
   const hideHint = useCallback(() => setHintVisible(false), []);
+
+  useLayoutEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const next = { w: host.clientWidth, h: host.clientHeight };
+    if (next.w < 2 || next.h < 2) return;
+    sizeRef.current = next;
+    setSize(next);
+  }, []);
 
   useEffect(() => {
     const t = window.setTimeout(() => setHintVisible(false), 6000);
@@ -267,7 +288,7 @@ export function Earth() {
         seq: nextSeq,
         createdAt: Date.now(),
         name: `#${nextSeq}`,
-        category: TOPIC_TONE[placeTopic],
+        category: toneFor(placeTopic),
         topic: placeTopic,
         body: "",
         cx,
@@ -445,6 +466,35 @@ export function Earth() {
     };
   }, [animateTo, applyView, eventToComplex, hideHint, plant, scheduleFull]);
 
+  useEffect(() => {
+    if (!ready) return;
+    let last = performance.now();
+    const mark = () => {
+      last = performance.now();
+    };
+    window.addEventListener("pointerdown", mark);
+    window.addEventListener("keydown", mark);
+    window.addEventListener("wheel", mark, { passive: true });
+    let timer = 0;
+    const tick = () => {
+      timer = window.setTimeout(tick, 900);
+      if (performance.now() - last < 1600) return;
+      setFiles((list) => {
+        const next = list.find((file) => file.lineal == null);
+        if (!next) return list;
+        const seated = seatWriting(next);
+        return list.map((file) => (file.seq === next.seq ? seated : file));
+      });
+    };
+    timer = window.setTimeout(tick, 900);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pointerdown", mark);
+      window.removeEventListener("keydown", mark);
+      window.removeEventListener("wheel", mark);
+    };
+  }, [ready]);
+
   const harvested = harvest(files, radar);
   const visible = filesForQuery(harvested, query);
   const marks = buildMarks(visible, hud, size.w, size.h);
@@ -472,6 +522,7 @@ export function Earth() {
               ...f,
               ...patch,
               volume: patch.body != null ? volumeOf(patch.body) : f.volume,
+              lineal: patch.body != null && patch.body !== f.body ? undefined : f.lineal,
             }
           : f,
       ),
@@ -485,25 +536,36 @@ export function Earth() {
     >
       <canvas ref={canvasRef} className="absolute inset-0 size-full cursor-grab" aria-label="Mandelbrot earth" />
       {hud.scale >= 0.55 ? (
-        <RadarChart
+        <BayRing
+          files={visible}
           view={hud}
           width={size.w}
           height={size.h}
-          values={radar}
-          onChange={(id, value) => {
-            setRadar((prev) => ({ ...prev, [id]: value }));
+          onOpen={(cx, cy, scale) => {
+            animateTo({ cx, cy, scale, iterations: itersFor(scale) });
             hideHint();
           }}
-          onRelease={() => {
-            const pin = shouldPinpoint(radarRef.current);
-            if (!pin) return;
-            const axis = axisById(pin);
-            animateTo({
-              cx: axis.cx,
-              cy: axis.cy,
-              scale: 0.22,
-              iterations: itersFor(0.22),
-            });
+        />
+      ) : null}
+      {keysOpen ? <TimesTable n={tableN} view={hud} width={size.w} height={size.h} /> : null}
+      {crossOpen ? (
+        <div className="pointer-events-none absolute top-24 left-3 z-20 w-[min(100%-1.5rem,28rem)]">
+          <BackcrossPanel />
+        </div>
+      ) : null}
+      {keysOpen ? (
+        <KeyMap
+          view={hud}
+          width={size.w}
+          height={size.h}
+          selected={keyN}
+          onSelect={(n) => {
+            setKeyN(n);
+            const index = tableIndexForKey(YEAR_KEYS[n]?.value ?? 0);
+            if (index == null) return;
+            const framed = frameTriangle(index, 0);
+            setTableN(index);
+            animateTo({ ...framed, iterations: itersFor(framed.scale) });
           }}
         />
       ) : null}
@@ -513,12 +575,52 @@ export function Earth() {
         width={size.w}
         height={size.h}
         liveSeq={liveSeq}
+        compare={compare}
+        pulls={visible.filter((file) => file.seq !== liveSeq)}
         onPatch={onPatch}
+        onCompare={setCompare}
       />
+      {hud.scale < 0.55 && focus && (focus.kind === "day" || focus.kind === "file") ? (
+        <Peninsula
+          day={focus.day}
+          cards={peninsulaCards(visible, focus.day)}
+          compare={compare}
+          onCompare={setCompare}
+          onFly={(file) => {
+            const scale = Math.max(fileRadius(file.volume) / 0.42, 0.02);
+            animateTo({
+              cx: file.cx,
+              cy: file.cy,
+              scale,
+              iterations: itersFor(scale),
+            });
+          }}
+          onJump={() => {
+            const view = viewRef.current;
+            animateTo({ ...view, cy: -view.cy });
+          }}
+        />
+      ) : null}
+      {keysOpen ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-28 z-20 mx-auto w-full max-w-3xl px-3">
+          <KeysPanel
+            selected={keyN}
+            onSelect={(n) => {
+              setKeyN(n);
+              const index = tableIndexForKey(YEAR_KEYS[n]?.value ?? 0);
+              if (index == null) return;
+              const framed = frameTriangle(index, 0);
+              setTableN(index);
+              animateTo({ ...framed, iterations: itersFor(framed.scale) });
+            }}
+          />
+        </div>
+      ) : null}
       <EarthHud
         hintVisible={hintVisible}
         placing={placing}
         placeTopic={placeTopic}
+        radar={radar}
         focus={focus}
         query={query}
         hits={hits}
@@ -536,6 +638,22 @@ export function Earth() {
           hideHint();
         }}
         onPlaceTopic={setPlaceTopic}
+        onAddDot={() => {
+          setRadar((prev) => addSpoke(prev));
+          hideHint();
+        }}
+        tableLabel={tableEquation(tableN)}
+        onTable={(dir) => {
+          const next = stepIndex(tableN, dir);
+          const framed = frameTriangle(next, 0);
+          setTableN(next);
+          animateTo({ ...framed, iterations: itersFor(framed.scale) });
+          hideHint();
+        }}
+        keysOpen={keysOpen}
+        onToggleKeys={() => setKeysOpen((open) => !open)}
+        crossOpen={crossOpen}
+        onToggleCross={() => setCrossOpen((open) => !open)}
       />
       {glError ? (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-bg px-6 text-center">

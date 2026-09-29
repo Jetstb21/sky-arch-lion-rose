@@ -1,13 +1,16 @@
-import { AXES, type TopicId } from "@/lib/earth/radar";
+import { calendarIdLabel, fiscalMonth, fiscalMonthName, formatMonth } from "@/lib/earth/calendar";
+import { ISLAND } from "@/lib/earth/lineal";
 import { formatDay, formatWeek, type DayHit, type Mark } from "@/lib/earth/cluster";
+import { type RadarModel, type TopicId } from "@/lib/earth/radar";
 import { Button } from "@/components/ui/button";
-import { MapPin, Radar } from "lucide-react";
+import { MapPin, Plus, Radar } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type HudProps = {
   hintVisible: boolean;
   placing: boolean;
   placeTopic: TopicId;
+  radar: RadarModel;
   focus: Mark | null;
   query: string;
   hits: DayHit[];
@@ -16,17 +19,33 @@ type HudProps = {
   onEarth: () => void;
   onTogglePlace: () => void;
   onPlaceTopic: (id: TopicId) => void;
+  onAddDot: () => void;
+  tableLabel: string;
+  onTable: (dir: 1 | -1) => void;
+  keysOpen: boolean;
+  onToggleKeys: () => void;
+  crossOpen: boolean;
+  onToggleCross: () => void;
 };
 
 function altitude(focus: Mark | null): { title: string; detail: string } {
   if (!focus) return { title: "World", detail: "The set" };
-  if (focus.kind === "year") return { title: focus.year, detail: "Year" };
-  if (focus.kind === "week") return { title: formatWeek(focus.week), detail: "Week" };
-  if (focus.kind === "day") return { title: formatDay(focus.day), detail: "Day" };
+  if (focus.kind === "month") {
+    return { title: formatMonth(focus.month), detail: "Calendar month" };
+  }
+  if (focus.kind === "year") {
+    return { title: focus.year, detail: `Ends September · ${calendarIdLabel()}` };
+  }
+  const ts = focus.files[0]?.createdAt;
+  const seat = ts
+    ? `${fiscalMonthName(ts)} · ${fiscalMonth(ts)} of 12 · ${calendarIdLabel()}`
+    : calendarIdLabel();
+  if (focus.kind === "week") return { title: formatWeek(focus.week), detail: seat };
+  if (focus.kind === "day") return { title: formatDay(focus.day), detail: seat || "Day" };
   const file = focus.file;
   return {
     title: file ? `#${file.seq}` : "File",
-    detail: formatDay(focus.day),
+    detail: seat || formatDay(focus.day),
   };
 }
 
@@ -34,6 +53,7 @@ export function EarthHud({
   hintVisible,
   placing,
   placeTopic,
+  radar,
   focus,
   query,
   hits,
@@ -42,6 +62,13 @@ export function EarthHud({
   onEarth,
   onTogglePlace,
   onPlaceTopic,
+  onAddDot,
+  tableLabel,
+  onTable,
+  keysOpen,
+  onToggleKeys,
+  crossOpen,
+  onToggleCross,
 }: HudProps) {
   const alt = altitude(focus);
   return (
@@ -51,6 +78,7 @@ export function EarthHud({
           <p className="font-display text-xl font-medium tracking-tight text-fg sm:text-2xl">
             Inward
           </p>
+          <p className="text-xs text-muted">{ISLAND}</p>
           <p className="mt-0.5 text-xs text-muted">{alt.detail}</p>
           <p className="font-display mt-1 text-sm tracking-tight text-fg">{alt.title}</p>
           <p
@@ -63,7 +91,7 @@ export function EarthHud({
           >
             {placing
               ? "Fly, then click a root to plant"
-              : "Pull a spoke. The depot follows. Zoom a day until the page is the partition"}
+              : "Months on the way out. The day is the bay. Zoom until the page is white."}
           </p>
         </div>
       </div>
@@ -86,7 +114,7 @@ export function EarthHud({
         ) : null}
         {placing ? (
           <div className="flex flex-wrap justify-center gap-1 rounded-xl bg-overlay p-1.5 shadow-border">
-            {AXES.map((axis) => (
+            {radar.axes.map((axis) => (
               <Button
                 key={axis.id}
                 variant={placeTopic === axis.id ? "solid" : "ghost"}
@@ -111,6 +139,23 @@ export function EarthHud({
           >
             <MapPin className="size-4" strokeWidth={1.75} />
             Place
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onAddDot} className="pr-3.5">
+            <Plus className="size-4" strokeWidth={1.75} />
+            Dot
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => onTable(-1)} className="px-3">
+            ÷
+          </Button>
+          <span className="px-1 text-xs tabular-nums text-muted">{tableLabel}</span>
+          <Button variant="ghost" size="sm" onClick={() => onTable(1)} className="px-3">
+            ×
+          </Button>
+          <Button variant={keysOpen ? "solid" : "ghost"} size="sm" onClick={onToggleKeys} className="px-3">
+            Keys
+          </Button>
+          <Button variant={crossOpen ? "solid" : "ghost"} size="sm" onClick={onToggleCross} className="px-3">
+            Cross
           </Button>
           <input
             type="search"

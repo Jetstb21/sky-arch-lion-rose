@@ -20,7 +20,7 @@ export const HOME_VIEW: FractalView = {
 };
 
 export const MIN_SCALE = 1e-12;
-export const MAX_SCALE = 2.6;
+export const MAX_SCALE = 7;
 export const MIN_ITERATIONS = 64;
 export const MAX_ITERATIONS = 2048;
 export const ZOOM_CLICK = 2.4;

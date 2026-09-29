@@ -1,3 +1,4 @@
+import { fiscalYear, monthKey } from "./calendar";
 import { fileRadius, type CategoryId, type EarthFile } from "./types";
 import type { FractalView } from "@/lib/fractal/presets";
 
@@ -10,7 +11,7 @@ export function dayKey(ts: number): string {
 }
 
 export function yearKey(ts: number): string {
-  return String(new Date(ts).getFullYear());
+  return String(fiscalYear(ts));
 }
 
 export function weekKey(ts: number): string {
@@ -40,12 +41,13 @@ export function formatWeek(key: string): string {
   return `Week ${Number(w)}, ${y}`;
 }
 
-export type TimeKind = "year" | "week" | "day" | "file";
+export type TimeKind = "month" | "year" | "week" | "day" | "file";
 
 export type Mark = {
   kind: TimeKind;
   id: string;
   year: string;
+  month: string;
   week: string;
   day: string;
   category: CategoryId;
@@ -107,6 +109,7 @@ function stamp(files: EarthFile[]) {
   const first = files[0];
   return {
     year: yearKey(first?.createdAt ?? 0),
+    month: monthKey(first?.createdAt ?? 0),
     week: weekKey(first?.createdAt ?? 0),
     day: dayKey(first?.createdAt ?? 0),
   };
@@ -115,71 +118,58 @@ function stamp(files: EarthFile[]) {
 export function buildMarks(files: EarthFile[], view: FractalView, cssW: number, cssH: number): Mark[] {
   const ppu = Math.min(cssW, cssH) / 2 / Math.max(view.scale, 1e-12);
   const marks: Mark[] = [];
-  const byYear = groupBy(files, (f) => yearKey(f.createdAt));
+  const byMonth = groupBy(files, (f) => monthKey(f.createdAt));
 
-  for (const [year, yearFiles] of byYear) {
-    const yb = bounds(yearFiles);
-    if (yb.r * ppu < 72) {
+  for (const [month, monthFiles] of byMonth) {
+    const mb = bounds(monthFiles);
+    const t = stamp(monthFiles);
+    if (mb.r * ppu < 210) {
       marks.push({
-        kind: "year",
-        id: `y-${year}`,
-        year,
+        kind: "month",
+        id: `m-${month}`,
+        year: t.year,
+        month,
         week: "",
         day: "",
-        files: yearFiles,
-        ...yb,
+        files: monthFiles,
+        ...mb,
       });
       continue;
     }
-    const byWeek = groupBy(yearFiles, (f) => weekKey(f.createdAt));
-    for (const [week, weekFiles] of byWeek) {
-      const wb = bounds(weekFiles);
-      if (wb.r * ppu < 96) {
-        const t = stamp(weekFiles);
+    const byDay = groupBy(monthFiles, (f) => dayKey(f.createdAt));
+    for (const [day, dayFiles] of byDay) {
+      const db = bounds(dayFiles);
+      const dayStamp = stamp(dayFiles);
+      if (db.r * ppu < 150) {
         marks.push({
-          kind: "week",
-          id: `w-${week}`,
-          year: t.year,
-          week,
-          day: "",
-          files: weekFiles,
-          ...wb,
+          kind: "day",
+          id: `d-${day}`,
+          year: dayStamp.year,
+          month: dayStamp.month,
+          week: dayStamp.week,
+          day,
+          files: dayFiles,
+          ...db,
         });
         continue;
       }
-      const byDay = groupBy(weekFiles, (f) => dayKey(f.createdAt));
-      for (const [day, dayFiles] of byDay) {
-        const db = bounds(dayFiles);
-        if (db.r * ppu < 124) {
-          const t = stamp(dayFiles);
-          marks.push({
-            kind: "day",
-            id: `d-${day}`,
-            year: t.year,
-            week: t.week,
-            day,
-            files: dayFiles,
-            ...db,
-          });
-          continue;
-        }
-        for (const file of dayFiles) {
-          const t = stamp([file]);
-          marks.push({
-            kind: "file",
-            id: `f-${file.seq}`,
-            year: t.year,
-            week: t.week,
-            day: t.day,
-            category: file.category,
-            cx: file.cx,
-            cy: file.cy,
-            r: fileRadius(file.volume),
-            volume: file.volume,
-            files: [file],
-            file,
-          });
-        }
+      for (const file of dayFiles) {
+        const fileStamp = stamp([file]);
+        marks.push({
+          kind: "file",
+          id: `f-${file.seq}`,
+          year: fileStamp.year,
+          month: fileStamp.month,
+          week: fileStamp.week,
+          day: fileStamp.day,
+          category: file.category,
+          cx: file.cx,
+          cy: file.cy,
+          r: fileRadius(file.volume),
+          volume: file.volume,
+          files: [file],
+          file,
+        });
       }
     }
   }
