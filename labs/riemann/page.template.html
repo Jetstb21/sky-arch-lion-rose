@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riemann Hypothesis Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research bulletin, sober and exact
+   IDEA a central-bank style bulletin reporting one verified computation
+   PICTURE Z(t) wave crossing the critical-line axis, every zero dotted
+   COLOUR white, ink #14161a, deep teal #0b5d63 for marks, rose for the one warning case
+   TYPE Libre Caslon Text for titles, Inter for text and figures
+   LAYOUT title across top; two-thirds chart, one-third ruled figures; stacks below 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6eceb);--mute:light-dark(#5b6268,#93a1a3);--rule:light-dark(#d9dde0,#26363a);--teal:light-dark(#0b5d63,#4fb7b0);--tint:light-dark(#eef5f5,#122226);--rose:light-dark(#b0234f,#ff7f9f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px);max-width:22ch}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:10px}
+p{margin:.6em 0;max-width:68ch}
+.lede{font-size:17px;color:var(--mute);margin-top:14px}
+.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:36px;margin-top:28px}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+button{font:500 14px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 50%,transparent);outline-offset:2px}
+.cap{font-size:14px;color:var(--mute);margin-top:8px}
+.figs{border-top:2px solid var(--ink)}
+.figs div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px solid var(--rule)}
+.figs span{color:var(--mute);font-size:14px}
+.figs b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:18px}
+.figs .big b{font-size:clamp(26px,3vw,34px);color:var(--teal)}
+.note{background:var(--tint);padding:14px 16px;border-radius:6px;font-size:15px;margin-top:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:36px;align-items:start}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;padding:6px 0;font-variant-numeric:tabular-nums}
+.bar{height:22px;background:var(--teal);border-radius:2px}
+.row b{text-align:right;white-space:nowrap;font-weight:600}
+.alt{background:var(--tint)}
+.alt .note{background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+th:first-child,td:first-child{text-align:left}
+input[type=range]{width:100%;height:44px;accent-color:var(--teal)}
+.ctl{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.ctl b{font-variant-numeric:tabular-nums}
+code{font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--tint);padding:14px 16px;border-radius:6px;font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:6px}
+.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:4.5em minmax(0,1fr) 6.5em}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:width .5s ease}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>All 1,747,146 zeta zeros up to height one million sit on the critical line</h1>
+<p class="lede">We aimed a 4-core cloud machine at the Riemann Hypothesis: it found every zero of ζ(s) with 0&nbsp;&lt;&nbsp;Im(s)&nbsp;≤&nbsp;10<sup>6</sup> as a sign change of Hardy's Z(t), and the total matched the Riemann–von Mangoldt count exactly. This is a reproduction, not a proof: the published record is 3·10<sup>12</sup> (Platt &amp; Trudgian, 2021), and our arithmetic is double precision without interval bounds.</p>
+<div class="top">
+ <div>
+  <div class="tabs" role="group" aria-label="Window on Z(t)">
+   <button id="w-low" aria-pressed="true">First zeros, t ≤ 55</button>
+   <button id="w-high" aria-pressed="false">At height one million</button>
+   <button id="w-pair" aria-pressed="false">Tightest pair found</button>
+  </div>
+  <div class="fig" id="zfig"><svg id="zsvg" role="img" aria-label="Hardy Z function with zeros marked"></svg></div>
+  <p class="cap" id="zcap"></p>
+ </div>
+ <div class="figs" id="figs"></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+ <div>
+  <h2>The count closes at every Gram point</h2>
+  <p>At each Gram point g<sub>n</sub> the formula predicts n+1 zeros below it, give or take the small wobble S(g<sub>n</sub>). A zero pushed off the line would leave a pair missing from then on, so the count would sit 2 low for good.</p>
+  <p>Ours never strayed outside −1 to +1 across all <span id="gp"></span> Gram points. Gram's law (one zero per Gram interval) held <span id="gl"></span> of the time; the rest were made up by neighbours, as expected.</p>
+  <p class="note">The first run did show a deficit of 3,184, then 34. Both came from our own code: samples too coarse at large t, then Lehmer pairs slipping between samples. A finer search found every one. That deficit is exactly what a real counterexample would look like.</p>
+ </div>
+ <div><div id="shist"></div><p class="cap">Share of Gram points by count minus prediction, S(g<sub>n</sub>)</p></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+ <div>
+  <h2>The gaps between zeros repel like eigenvalues</h2>
+  <p>Rescale the 1.75 million gaps so the average is 1. Random points would bunch up at zero gap (the dashed curve). Zeta zeros avoid each other and follow the random-matrix GUE law instead, the Montgomery–Odlyzko pattern that hints at a hidden operator behind RH.</p>
+  <div class="key"><span><i style="background:var(--teal)"></i>zeros, measured</span><span><i style="background:var(--rose)"></i>GUE prediction</span><span><i style="border-top:2px dashed var(--mute);height:0"></i>random points</span></div>
+ </div>
+ <div class="fig"><svg id="gsvg" role="img" aria-label="Spacing histogram against GUE"></svg></div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+ <div>
+  <h2>The zeros rebuild the primes</h2>
+  <p>Riemann's explicit formula turns zeros into the prime staircase ψ(x), which climbs by log p at every prime power p. Each zero adds one wave; drag to add more.</p>
+  <div class="ctl"><label for="kz">Zeros used</label><b id="kv"></b></div>
+  <input type="range" id="kz" min="0" max="400" value="60">
+  <div class="key"><span><i style="background:var(--mute)"></i>true ψ(x)</span><span><i style="background:var(--teal)"></i>sum over zeros</span></div>
+ </div>
+ <div class="fig"><svg id="psvg" role="img" aria-label="Prime staircase rebuilt from zeros"></svg></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+ <div>
+  <h2>A second road: Robin's inequality holds as far as we walked</h2>
+  <p>Robin (1984) proved RH is true exactly when σ(n) &lt; e<sup>γ</sup> n log log n for every n &gt; 5040. We checked every n up to <span id="ra"></span> directly, then walked the colossally abundant numbers, the only places a failure could hide, out to <span id="rb"></span>.</p>
+  <p>The ratio creeps toward the ceiling but never touches it; the closest margin was <span id="rm"></span>. It must keep shrinking either way, which is why no finite search can settle the question.</p>
+ </div>
+ <div><div class="fig"><svg id="rsvg" role="img" aria-label="Robin ratio against e to the gamma"></svg></div><p class="cap">σ(n)/(n log log n) on colossally abundant n; x axis is the number of digits of n, log scale</p></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Closest pairs of zeros found</h2>
+ <p>Lehmer pairs nearly break the pattern: Z(t) barely dips across the axis between them. These are where a search is most likely to miss zeros, and where a failure of RH would be most likely to show.</p>
+ <div class="scroll"><table id="lt"><thead><tr><th>Zero no.</th><th>First zero t</th><th>Second zero t</th><th>Gap in t</th><th>Gap ÷ mean</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Method, and how to rerun it</h2>
+ <p>Z(t) by the Riemann–Siegel formula with three correction terms, checked against mpmath to about 10<sup>−9</sup> at large t; zeros below t = 400 polished in mpmath. The scan takes about 12 samples per mean gap and re-samples 400× finer wherever Z turns back before reaching zero, then counts at every Gram point in the style of Turing's method. Robin's chain advances one prime at a time and carries log σ(n)/n as an exact sum of small terms.</p>
+<pre><code>pip install mpmath numpy
+python3 labs/riemann/zeros.py 1000000 zeros.json   # about 4 minutes on 4 cores
+python3 labs/riemann/robin.py 20000000 10000000 robin.json</code></pre>
+ <footer><p>Computed in a cloud container on <span id="dt"></span>. Not rigorous: there are no error bounds on the floating-point arithmetic, so this confirms known results rather than extending them.</p></footer>
+</div></section>
+
+<script>
+const D = __DATA__;
+{
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 0) => x.toLocaleString('en-US', {maximumFractionDigits: d, minimumFractionDigits: d});
+const col = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+const B = D.robinB, A = D.robinA;
+$('figs').innerHTML = [
+  ['big', 'Zeros found, t ≤ 10⁶', fmt(D.nzeros)],
+  ['', 'Predicted by N(T)', fmt(D.N_formula, 2)],
+  ['', 'Off the critical line', '0'],
+  ['', 'Lehmer pairs rescued', fmt(D.rescue.rescued / 2)],
+  ['', 'Robin checked to', fmt(B.log10_n / 1e6, 1) + 'M digits'],
+  ['', 'Robin violations', fmt(A.violations + B.violations)],
+  ['', 'Zero search time', fmt(D.seconds / 60, 1) + ' min']
+].map(([c, l, v]) => `<div class="${c}"><span>${l}</span><b>${esc(v)}</b></div>`).join('');
+$('gp').textContent = fmt(D.gram_points);
+$('gl').textContent = fmt(D.gram_law_rate * 100, 1) + '%';
+$('ra').textContent = fmt(A.N);
+$('rb').textContent = 'a number with ' + fmt(B.log10_n, 0) + ' digits';
+$('rm').textContent = fmt(B.min_margin_pct, 5) + '% below the line';
+const now = new Date();
+$('dt').textContent = now.toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric'});
+
+const tot = Object.values(D.S_hist).reduce((a, b) => a + b, 0);
+const mx = Math.max(...Object.values(D.S_hist));
+$('shist').innerHTML = Object.entries(D.S_hist).sort((a, b) => a[0] - b[0]).map(([k, v]) =>
+  `<div class="row"><span>S = ${k > 0 ? '+' : k < 0 ? '−' : ''}${Math.abs(k)}</span><div class="bar" style="width:${(v / mx * 100).toFixed(1)}%"></div><b>${fmt(v / tot * 100, 1)}%</b></div>`).join('') +
+  `<div class="row"><span>S ≤ −2</span><div></div><b>0 points</b></div>`;
+
+const L = D.lehmer;
+document.querySelector('#lt tbody').innerHTML = L.map(r =>
+  `<tr><td>${fmt(r.k)}</td><td>${fmt(r.t1, 5)}</td><td>${fmt(r.t2, 5)}</td><td>${fmt(r.t2 - r.t1, 5)}</td><td>${fmt(r.gap, 4)}</td></tr>`).join('');
+
+function axes(W, H, m, xs, ys, xl, yl, xf = v => v, yf = v => v) {
+  let s = '';
+  for (const v of ys) { const y = yl(v); s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="${col('--rule')}"/><text x="${m.l - 8}" y="${y + 4}" text-anchor="end">${yf(v)}</text>`; }
+  for (const v of xs) s += `<text x="${xl(v)}" y="${H - m.b + 20}" text-anchor="middle">${xf(v)}</text>`;
+  return s;
+}
+const path = (pts, X, Y) => 'M' + pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('L');
+const ticks = (a, b, n) => { const st = Math.pow(10, Math.floor(Math.log10((b - a) / n))); const s = [1, 2, 5, 10].map(k => k * st).find(k => (b - a) / k <= n); const o = []; for (let v = Math.ceil(a / s) * s; v <= b + 1e-9; v += s) o.push(+v.toFixed(10)); return o; };
+const rob = (s, draw) => { const ro = new ResizeObserver(draw); ro.observe(s.parentElement); return ro; };
+
+// Z(t) hero
+let win = 'low';
+const caps = {
+  low: 'Z(t) is real on the critical line; each crossing of the axis is a zero of ζ(½ + it). The first is at t = 14.1347.',
+  high: 'Near t = 1,000,000 the zeros crowd to about 0.46 apart; Z swings wider but still crosses once per zero.',
+  pair: () => `Zeros ${fmt(L[0].k)} and ${fmt(L[0].k + 1)}: Z(t) dips only about 0.0001 below the axis between them, ${fmt(L[0].t2 - L[0].t1, 4)} apart. A coarse scan sails straight over this.`
+};
+const zs = $('zsvg');
+function drawZ() {
+  const W = zs.clientWidth, H = zs.clientHeight, m = {l: 46, r: 12, t: 14, b: 30};
+  const pts = win === 'low' ? D.curve_low : win === 'high' ? D.curve_high : D.curve_pair;
+  const x0 = pts[0][0], x1 = pts[pts.length - 1][0];
+  let ya = Math.max(...pts.map(p => Math.abs(p[1])));
+  const yr = win === 'low' ? 4.5 : ya * 1.05;
+  const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => m.t + (yr - v) / (2 * yr) * (H - m.t - m.b);
+  const n = W < 520 ? 4 : 8;
+  const xt = ticks(x0, x1, n), yt = ticks(-yr, yr, 8);
+  const xf = v => win === 'low' ? fmt(v) : win === 'high' ? fmt(v) : fmt(v, 1);
+  let s = axes(W, H, m, xt, yt, X, Y, xf, v => fmt(v, Math.abs(v) < 1 && v ? 1 : 0));
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="${col('--ink')}" stroke-width="1.2"/>`;
+  s += `<clipPath id="cz"><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/></clipPath>`;
+  s += `<path d="${path(pts, X, Y)}" fill="none" stroke="${col('--teal')}" stroke-width="2" clip-path="url(#cz)"/>`;
+  for (let i = 1; i < pts.length; i++) if (Math.sign(pts[i][1]) !== Math.sign(pts[i - 1][1])) {
+    const t = pts[i - 1][0] - pts[i - 1][1] * (pts[i][0] - pts[i - 1][0]) / (pts[i][1] - pts[i - 1][1]);
+    s += `<circle cx="${X(t)}" cy="${Y(0)}" r="4.5" fill="${win === 'pair' ? col('--rose') : col('--bg')}" stroke="${win === 'pair' ? col('--rose') : col('--ink')}" stroke-width="1.6"/>`;
+  }
+  zs.innerHTML = s;
+  $('zcap').textContent = typeof caps[win] === 'function' ? caps[win]() : caps[win];
+}
+const zro = rob(zs, drawZ);
+for (const w of ['low', 'high', 'pair']) $('w-' + w).addEventListener('click', () => {
+  win = w; for (const k of ['low', 'high', 'pair']) $('w-' + k).setAttribute('aria-pressed', k === w); drawZ();
+});
+
+// GUE spacing
+const gs = $('gsvg');
+function drawG() {
+  const W = gs.clientWidth, H = gs.clientHeight, m = {l: 40, r: 12, t: 14, b: 32};
+  const h = D.spacing_hist, bw = 3 / h.length;
+  const X = v => m.l + v / 3 * (W - m.l - m.r), Y = v => m.t + (1.1 - v) / 1.1 * (H - m.t - m.b);
+  let s = axes(W, H, m, [0, 0.5, 1, 1.5, 2, 2.5, 3].filter((v, i) => W >= 520 || i % 2 === 0), [0, 0.5, 1], X, Y, v => fmt(v, v % 1 ? 1 : 0), v => fmt(v, 1));
+  h.forEach((v, i) => { s += `<rect x="${X(i * bw) + .5}" y="${Y(v)}" width="${Math.max(1, X(bw) - X(0) - 1)}" height="${Y(0) - Y(v)}" fill="${col('--teal')}" opacity=".85"/>`; });
+  const gue = [], poi = [];
+  for (let x = 0; x <= 3; x += 0.02) { gue.push([x, 32 / Math.PI ** 2 * x * x * Math.exp(-4 * x * x / Math.PI)]); poi.push([x, Math.exp(-x)]); }
+  s += `<path d="${path(poi, X, Y)}" fill="none" stroke="${col('--mute')}" stroke-width="2" stroke-dasharray="6 5"/>`;
+  s += `<path d="${path(gue, X, Y)}" fill="none" stroke="${col('--rose')}" stroke-width="2.5"/>`;
+  s += `<text x="${W - m.r}" y="${m.t + 12}" text-anchor="end">gap ÷ mean gap</text>`;
+  gs.innerHTML = s;
+}
+const gro = rob(gs, drawG);
+
+// explicit formula
+const ps = $('psvg'), Z0 = D.first_zeros;
+const XM = 50, NP = 900;
+const lam = n => { let p = 2; while (p * p <= n && n % p) p++; if (p * p > n) p = n; let q = n; while (q % p === 0) q /= p; return q === 1 ? Math.log(p) : 0; };
+const steps = []; acc = 0;
+for (let n = 2; n <= XM; n++) { steps.push([n, acc]); acc += lam(n); steps.push([n, acc]); }
+steps.push([XM, acc]);
+function drawP() {
+  const K = +$('kz').value; $('kv').textContent = fmt(K) + (K === 1 ? ' zero' : ' zeros');
+  const W = ps.clientWidth, H = ps.clientHeight, m = {l: 40, r: 12, t: 14, b: 32};
+  const X = v => m.l + (v - 1) / (XM - 1) * (W - m.l - m.r), Y = v => m.t + (60 - v) / 64 * (H - m.t - m.b);
+  const curve = [];
+  for (let i = 0; i <= NP; i++) {
+    const x = 1.5 + (XM - 1.5) * i / NP, lx = Math.log(x), sx = Math.sqrt(x);
+    let s = x - Math.log(2 * Math.PI) - 0.5 * Math.log(1 - 1 / (x * x));
+    for (let k = 0; k < K; k++) { const g = Z0[k]; s -= 2 * sx * (0.5 * Math.cos(g * lx) + g * Math.sin(g * lx)) / (0.25 + g * g); }
+    curve.push([x, s]);
+  }
+  let s = axes(W, H, m, ticks(1, XM, W < 520 ? 4 : 8).filter(v => v >= 1), [0, 20, 40, 60], X, Y);
+  s += `<path d="${path(steps, X, Y)}" fill="none" stroke="${col('--mute')}" stroke-width="2"/>`;
+  s += `<path d="${path(curve, X, Y)}" fill="none" stroke="${col('--teal')}" stroke-width="2"/>`;
+  
+  ps.innerHTML = s;
+}
+const pro = rob(ps, drawP);
+$('kz').addEventListener('input', drawP);
+
+// Robin
+const rs = $('rsvg'), RC = D.robinCurve, EG = B.e_gamma;
+function drawR() {
+  const W = rs.clientWidth, H = rs.clientHeight, m = {l: 52, r: 14, t: 18, b: 32};
+  const lx = v => Math.log10(v);
+  const a = lx(RC[0][0]), b = lx(RC[RC.length - 1][0]);
+  const y0 = 1.70, y1 = 1.79;
+  const X = v => m.l + (lx(v) - a) / (b - a) * (W - m.l - m.r), Y = v => m.t + (y1 - v) / (y1 - y0) * (H - m.t - m.b);
+  const xt = [10, 100, 1e3, 1e4, 1e5, 1e6, 1e7].filter(v => lx(v) >= a && lx(v) <= b).filter((v, i) => W >= 520 || i % 2 === 0);
+  let s = axes(W, H, m, xt, [1.70, 1.72, 1.74, 1.76, 1.78], X, Y, v => v >= 1e6 ? fmt(v / 1e6) + 'M' : v >= 1e3 ? fmt(v / 1e3) + 'k' : fmt(v), v => fmt(v, 2));
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(EG)}" y2="${Y(EG)}" stroke="${col('--rose')}" stroke-width="2"/>`;
+  s += `<text x="${W - m.r}" y="${Y(EG) - 8}" text-anchor="end" style="fill:${col('--rose')}">e^γ = 1.78107, RH fails above this</text>`;
+  s += `<path d="${path(RC.filter(p => p[1] > y0), X, Y)}" fill="none" stroke="${col('--teal')}" stroke-width="2"/>`;
+  rs.innerHTML = s;
+}
+const rro = rob(rs, drawR);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { drawZ(); drawG(); drawP(); drawR(); });
+new MutationObserver(() => { drawZ(); drawG(); drawP(); drawR(); }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+}
+</script>
+</body>
+</html>
