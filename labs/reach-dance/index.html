@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reach Dance</title>
+<style>
+/* VOICE: shop bench instrument with a party in it; exact counts, short labels.
+   IDEA: the same handheld dance-floor machine as Island Dance Floor, now with arms that must reach.
+   PICTURE: live hexagonal packed floor, dancers with one arm, couples joined, the 9 bench seats in the corner.
+   COLOUR+TYPE: graphite body, olive LCD, amber accent; IBM Plex Sans + IBM Plex Mono.
+   LAYOUT: floor large on the left, controls and LCD on the right; stacks on phones. */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap');
+:root{color-scheme:light dark;--bg:light-dark(#d9dbd6,#15171a);--ink:light-dark(#1c1f22,#e7e9e4);--body:light-dark(#3a3f45,#24282d);--lcd:#b9c79c;--lcdink:#1d2614;--key:#4b5158;--amber:#f0a91c;--red:#b3261e;--mute:light-dark(#4f555c,#a7adb4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.1;margin:0 0 8px}
+.lede{margin:0;max-width:72ch;color:var(--mute)}
+.mach{background:var(--body);border-radius:22px;padding:clamp(14px,2.4vw,26px);margin-top:20px;box-shadow:0 10px 0 rgba(0,0,0,.25);color:#e7e9e4;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.mach{grid-template-columns:minmax(0,1fr)}}
+.floorwrap{background:#1f2327;border-radius:14px;padding:10px}
+.fig{position:relative;min-height:clamp(360px,48vw,600px)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.dz{transition:transform .5s ease-in-out}
+label{display:block;font-size:14px;color:#c9ced4;margin:8px 0 4px}
+select,input{width:100%;font:16px 'IBM Plex Sans',sans-serif;background:#e9eee0;color:#1d2614;border:0;border-radius:10px;padding:10px 12px;min-height:44px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 12px}
+button{font:600 15px 'IBM Plex Sans',sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--key);color:#fff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+button.go{background:var(--amber);color:#1c1300}
+select:focus,input:focus,button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lcd{background:var(--lcd);color:var(--lcdink);border-radius:12px;padding:12px 14px;box-shadow:inset 0 3px 8px rgba(0,0,0,.35);font:14px/1.5 'IBM Plex Mono',monospace;margin-top:14px}
+.lcd table{width:100%;border-collapse:collapse}.lcd td{padding:3px 4px;border-bottom:1px solid rgba(29,38,20,.18);vertical-align:top}.lcd td:last-child{text-align:right}
+.flag{display:inline-block;background:var(--lcdink);color:var(--lcd);padding:0 5px;border-radius:3px;font-weight:600}.flag.bad{background:var(--red);color:#fff}
+.big{font:600 clamp(24px,4vw,34px) 'IBM Plex Mono',monospace}
+.legend{font-size:13px;color:#b8bec5;margin:8px 0 0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 28px;margin-top:10px}
+.rules p{margin:0}
+.rules b{display:block}
+.scroll{overflow-x:auto}
+table.res{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin-top:10px}
+.res th,.res td{padding:8px 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent);text-align:right;white-space:nowrap}
+.res th{font-size:14px;color:var(--mute);font-weight:600}.res th:first-child,.res td:first-child{text-align:left}
+.res tr.hi td{background:color-mix(in srgb,var(--amber) 22%,transparent)}
+.find{margin:14px 0 0;padding-left:1.2em;max-width:76ch}.find li{margin:6px 0}
+.note{font-size:14px;color:var(--mute);max-width:76ch}
+@media(max-width:600px){.res{font-size:13px}.res th,.res td{padding:6px 4px}}
+@media (prefers-reduced-motion:reduce){.dz{transition:none}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+<h1>Reach Dance</h1>
+<p class="lede">A packed floor of equal dancers, each with one arm. If an arm is in front of you and you can reach it, you must grab it, and the couple spins in place. Everyone else steps toward their bad arm, which on a full floor only works if a whole line moves and the last one leaves the canvas. Nine small substitutes wait on the bench to fill the seat left behind.</p>
+</header>
+<main class="band" style="padding-top:0">
+<section class="mach">
+<div class="floorwrap"><div class="fig"><svg id="fl" role="img" aria-label="Hexagonal dance floor with dancers, couples and the bench"></svg></div>
+<p class="legend">Light discs are dancers; the white stub is the arm, drawn at its true length. Joined grey pairs are couples spinning in place. Small amber discs are substitutes. The nine seats in the corner are the bench.</p></div>
+<div>
+<div class="opts">
+<div><label for="fn">floor</label><select id="fn"><option value="4">61 dancers (radius 4)</option><option value="5">91 dancers (radius 5)</option></select></div>
+<div><label for="rc">arm length</label><select id="rc"><option value="0">face to face only</option><option value="1" selected>one radius (to the shoulder)</option><option value="3">long, √3 / 2</option><option value="4">full, one diameter</option></select></div>
+<div><label for="sp">blocked dancers turn</label><select id="sp"><option value="1">toward the good arm</option><option value="-1">toward the bad arm</option></select></div>
+<div><label for="sd">random start (seed)</label><input id="sd" type="number" min="1" max="99999" value="7"></div>
+</div>
+<div class="row"><button class="go" id="clk">Click</button><button id="play">Play</button><button id="rst">Reset</button><button id="nx">Next seed</button></div>
+<div class="lcd"><div class="big" id="ck">click 0</div><table id="out"></table></div>
+</div>
+</section>
+
+<section style="margin-top:34px">
+<h2>The rules, as pioneered here</h2>
+<div class="rules">
+<p><b>Floor.</b> Equal discs packed as tightly as they go, which is a hexagonal grid: every dancer touches six. A hexagonal floor of radius n holds 3n² + 3n + 1, the centred hexagonal numbers (61, 91).</p>
+<p><b>Arm and reach.</b> One arm, pointing at one of the six neighbours. You may grab only if your hand reaches their shoulder. The shoulder-to-shoulder gap, squared, is 0 when they face you, ¼ when they are turned 120°, ¾ at 60°, and 1 when they face away. Arm length decides which of those you can reach. No square roots are ever taken.</p>
+<p><b>Grab is mandatory.</b> Every reachable pair locks up the same click, closest first, ties broken in lineal (reading) order. A couple swaps seats and both turn 180°, so they stay face to face and keep spinning.</p>
+<p><b>Step toward the bad arm.</b> A free dancer moves into the seat behind them, only if that seat clears the same click. Rings can rotate; a line can shift only if its front dancer steps off the canvas.</p>
+<p><b>The bench.</b> Each dancer who leaves empties one seat at the back of their line, and a substitute from the bench fills it, facing the way the line moved. The leaver goes to the back of the bench. Nine seats means at most nine exits per click, served in lineal order.</p>
+<p><b>The ratchet.</b> A free dancer who cannot step turns one click, 60°. Six clicks make a full turn.</p>
+</div>
+</section>
+
+<section style="margin-top:34px">
+<h2>What 2,400 starts did</h2>
+<p class="note">300 random starts for each floor and arm length, run until the exact state repeated. Every count is an integer from the engine on this page; the averages are over the 300 starts.</p>
+<div class="scroll"><table class="res" id="res"><thead><tr><th>Floor</th><th>Arm</th><th>Settled</th><th>Clicks to settle</th><th>In couples</th><th>Cycle of 6</th><th>Bench full</th><th>Imbalance start → end</th></tr></thead><tbody></tbody></table></div>
+<ul class="find">
+<li><b>Nobody stays random.</b> All 2,400 starts fell into a repeating cycle within a few dozen clicks, and almost all of them into a 6-click cycle, one full turn of the ratchet.</li>
+<li><b>Substitution is never optional.</b> In 2,398 of 2,400 cycles, dancers leave and substitutes come in on every click. In every 6-click cycle the number leaving is identical on each click: a steady flow, not bursts.</li>
+<li><b>There is always an odd one out.</b> Both floors have an odd number of dancers and couples take two at a time, so at least one dancer is always free. That one is forced, not found.</li>
+<li><b>Arm length sets how much random gets pulled.</b> Longer arms lock more dancers into couples (about 59% up to 90%) and settle faster. The one-radius arm lowered the net pull of the arms the most (by about a quarter on both floors); face-to-face-only raised it.</li>
+<li><b>Nine seats is the bottleneck for short arms.</b> With face-to-face arms the bench is full on most clicks and leavers queue. With a full-diameter arm it almost never fills.</li>
+</ul>
+<p class="note">Unverified: the grab order, the 180° spin, the ratchet direction, and substitutes entering facing the line are choices made to get the dance running. The corner seat shared 2/3 to 1/3 and the 2/3 landing are not modelled yet. These are measured results over sampled starts, not proofs.</p>
+</section>
+</main>
+<script>
+// Reach Dance engine. Integers only: positions are hex lattice cells, headings are 0..5
+// (60-degree clicks), reach distances are kept SQUARED in quarter units (irrationals quarantined).
+//
+// Geometry (unit = one dancer's diameter, so tangent neighbours are 1 apart, radius 1/2):
+//   A's shoulder (arm root) sits on A's rim at its heading. A faces neighbour B (heading points at B).
+//   Squared shoulder-to-shoulder distance depends only on B's heading relative to A's:
+//     B faces A (turned 180)  -> 0      shoulders touch
+//     B turned 120 either way -> 1/4
+//     B turned  60 either way -> 3/4
+//     B faces the same way    -> 1
+//   Arm length l: A can grab B only if that squared distance <= l^2.
+//   l = 1/2 (one radius, "reaches the neighbour's shoulder")  ->  l^2 = 1/4.
+const DIRS = [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];   // axial, 60 degrees apart
+const Q4 = [4,3,1,0,1,3];                                   // 4 * squared distance, by (hB - hA) mod 6
+const REACH = {face: 0, shoulder: 1, long: 3, full: 4};     // l^2 in quarters
+
+function makeFloor(n) {                       // hexagon of radius n: 3n^2 + 3n + 1 seats
+  const seats = [];
+  for (let r = -n; r <= n; r++) for (let q = -n; q <= n; q++) if (Math.abs(q + r) <= n) seats.push([q, r]);
+  seats.sort((a, b) => a[1] - b[1] || a[0] - b[0]);          // lineal (reading) order
+  const idx = new Map(seats.map((s, i) => [s[0] + ',' + s[1], i]));
+  const nb = seats.map(([q, r]) => DIRS.map(([dq, dr]) => idx.get((q + dq) + ',' + (r + dr)) ?? -1));
+  return {n, seats, nb};
+}
+
+function rng(seed) { let s = seed % 2147483647 || 1; return () => (s = s * 16807 % 2147483647); }
+
+function init(floor, seed, benchSize = 9) {
+  const R = rng(seed), N = floor.seats.length;
+  const head = [], who = [], kind = [];
+  for (let i = 0; i < N; i++) { head.push(R() % 6); who.push(i); kind.push('d'); }
+  const bench = [];
+  for (let j = 0; j < benchSize; j++) bench.push({id: N + j, head: R() % 6, kind: 's'});
+  return {head, who, kind, partner: new Array(N).fill(-1), bench, click: 0, exits: 0};
+}
+
+// one click; returns counts for this click
+function step(F, S, reach, spin = 1) {
+  const N = F.seats.length, {head, partner} = S;
+  // 1. GRAB (mandatory): free dancer A whose arm points at free neighbour B, within reach.
+  const cand = [];
+  for (let a = 0; a < N; a++) {
+    if (partner[a] >= 0) continue;
+    const b = F.nb[a][head[a]];
+    if (b < 0 || partner[b] >= 0) continue;
+    const q = Q4[((head[b] - head[a]) % 6 + 6) % 6];
+    if (q <= reach) cand.push([q, Math.min(a, b), Math.max(a, b)]);
+  }
+  cand.sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2]);   // closest first, then lineal order
+  let grabs = 0;
+  for (const [, a, b] of cand) if (partner[a] < 0 && partner[b] < 0) { partner[a] = b; partner[b] = a; grabs++; }
+  // 2. COUPLES spin in place: swap seats, each turns 180 (they stay face to face).
+  let couples = 0;
+  for (let a = 0; a < N; a++) {
+    const b = partner[a];
+    if (b > a) {
+      couples++;
+      [S.who[a], S.who[b]] = [S.who[b], S.who[a]];
+      [head[a], head[b]] = [(head[b] + 3) % 6, (head[a] + 3) % 6];
+      [S.kind[a], S.kind[b]] = [S.kind[b], S.kind[a]];
+    }
+  }
+  // 3. FREE dancers step toward the bad arm (the seat behind them). The floor is packed, so a step
+  //    only happens if the seat behind clears this same click: a ring that rotates, or a line whose
+  //    end leaves the canvas. Two dancers wanting one seat: the earlier in lineal order wins.
+  const want = new Array(N).fill(-2);            // -2 not moving, -1 off canvas, else seat index
+  for (let a = 0; a < N; a++) if (partner[a] < 0) want[a] = F.nb[a][(head[a] + 3) % 6];
+  let moving = want.map(w => w !== -2);
+  // The bench caps exits: each exit empties one seat (the tail of its line), and only a waiting
+  // substitute can fill it. Exits are served in lineal order until the bench runs out.
+  let capBlocked = 0;
+  for (let changed = true; changed;) {
+    changed = false;
+    let tickets = S.bench.length;
+    for (let a = 0; a < N; a++) if (moving[a] && want[a] === -1) {
+      if (tickets > 0) tickets--; else { moving[a] = false; changed = true; capBlocked++; }
+    }
+    const claim = new Map();
+    for (let a = 0; a < N; a++) if (moving[a] && want[a] >= 0) {
+      const t = want[a];
+      if (!moving[t]) { moving[a] = false; changed = true; continue; }       // target occupant stays
+      if (claim.has(t)) { moving[a] = false; changed = true; } else claim.set(t, a);
+    }
+  }
+  const nh = head.slice(), nw = S.who.slice(), nk = S.kind.slice(), filled = new Array(N).fill(false);
+  let steps = 0, exits = 0, turns = 0;
+  const leaving = [];
+  for (let a = 0; a < N; a++) if (moving[a]) {
+    steps++;
+    if (want[a] === -1) { exits++; leaving.push({id: S.who[a], head: head[a], kind: S.kind[a]}); }
+    else { nh[want[a]] = head[a]; nw[want[a]] = S.who[a]; nk[want[a]] = S.kind[a]; filled[want[a]] = true; }
+  }
+  // seats emptied this click (occupant left, nobody arrived) take the next substitute off the bench,
+  // facing the way the line was moving; the dancers who left go to the back of the bench.
+  let subs = 0;
+  for (let a = 0; a < N; a++) if (moving[a] && !filled[a]) {
+    const s = S.bench.shift(); subs++;
+    nh[a] = head[a]; nw[a] = s.id; nk[a] = s.kind;
+  }
+  S.bench.push(...leaving);
+  // 4. Blocked free dancers turn one click (60 degrees) - the ratchet.
+  for (let a = 0; a < N; a++) if (partner[a] < 0 && !moving[a]) { nh[a] = (head[a] + spin + 6) % 6; turns++; }
+  S.head = nh; S.who = nw; S.kind = nk; S.click++; S.exits += exits;
+  return {grabs, couples, steps, exits, subs, turns, capBlocked};
+}
+
+function census(S) {          // exact balance: arm counts per direction, net arm vector in half-units
+  const c = [0,0,0,0,0,0]; S.head.forEach(h => c[h]++);
+  const X2 = 2*c[0] + c[1] - c[2] - 2*c[3] - c[4] + c[5];   // x-component times 2
+  const Y = c[1] + c[2] - c[4] - c[5];                      // y-component in units of sqrt(3)/2
+  return {c, X2, Y};
+}
+function key(S) { return S.head.join('') + '|' + S.partner.map(p => p < 0 ? '.' : 'c').join(''); }
+
+const RESULTS = {"n4 face":{"N":61,"settled":300,"avgClicksToSettle":23.59,"periods":{"6":195,"12":1,"18":2,"24":23,"42":69,"66":1,"78":2,"96":2,"114":1,"168":1,"294":1,"546":2},"avgCoupledPct":59.1,"freeAtEnd":{"15":3,"17":9,"19":16,"21":50,"23":54,"25":52,"27":56,"29":23,"31":17,"33":12,"35":5,"37":2,"39":1},"exitsInSteadyCycle":{"42":1,"48":12,"54":182,"106":1,"156":2,"192":2,"195":1,"198":1,"207":1,"210":1,"213":3,"216":14,"336":4,"348":1,"360":8,"366":1,"372":12,"375":6,"378":37,"594":1,"702":2,"858":2,"1026":1,"1506":1,"2628":1,"4602":1,"4758":1},"avgImbalance4Start":224.9,"avgImbalance4End":259.1,"benchFull":83.3},"n4 shoulder":{"N":61,"settled":300,"avgClicksToSettle":7.17,"periods":{"6":291,"18":1,"24":1,"42":4,"66":3},"avgCoupledPct":75.2,"freeAtEnd":{"7":2,"9":7,"11":29,"13":55,"15":98,"17":73,"19":25,"21":6,"23":5},"exitsInSteadyCycle":{"12":1,"18":2,"24":10,"30":15,"36":28,"42":49,"48":77,"54":109,"158":1,"201":1,"360":1,"366":2,"378":1,"594":3},"avgImbalance4Start":224.9,"avgImbalance4End":159.4,"benchFull":46.8},"n4 long":{"N":61,"settled":300,"avgClicksToSettle":4.26,"periods":{"2":3,"6":297},"avgCoupledPct":84.63,"freeAtEnd":{"3":3,"5":19,"7":57,"9":112,"11":67,"13":33,"15":9},"exitsInSteadyCycle":{"6":5,"8":2,"10":1,"12":12,"18":38,"24":60,"30":68,"36":52,"42":33,"48":23,"54":6},"avgImbalance4Start":224.9,"avgImbalance4End":194,"benchFull":2},"n4 full":{"N":61,"settled":300,"avgClicksToSettle":3.81,"periods":{"2":5,"6":295},"avgCoupledPct":89.19,"freeAtEnd":{"3":26,"5":75,"7":138,"9":56,"11":5},"exitsInSteadyCycle":{"0":2,"6":21,"10":2,"12":60,"18":64,"24":69,"30":56,"36":20,"42":6},"avgImbalance4Start":224.9,"avgImbalance4End":215.2,"benchFull":0},"n5 face":{"N":91,"settled":300,"avgClicksToSettle":42.57,"periods":{"6":177,"18":3,"24":11,"30":1,"42":75,"54":2,"66":2,"78":8,"90":1,"96":1,"114":1,"162":1,"168":9,"210":1,"240":1,"294":3,"546":2,"924":1},"avgCoupledPct":59.84,"freeAtEnd":{"23":1,"25":4,"27":6,"29":24,"31":28,"33":33,"35":42,"37":38,"39":44,"41":39,"43":18,"45":15,"47":4,"49":3,"51":1},"exitsInSteadyCycle":{"54":177,"154":1,"160":1,"162":1,"195":1,"201":1,"210":1,"213":1,"216":7,"270":1,"360":7,"366":3,"372":9,"378":56,"474":1,"480":1,"594":2,"702":8,"806":1,"864":1,"1026":1,"1440":1,"1450":1,"1506":3,"1512":5,"1884":1,"2160":1,"2628":1,"2634":2,"4914":2,"8274":1},"avgImbalance4Start":360.7,"avgImbalance4End":379,"benchFull":95.7},"n5 shoulder":{"N":91,"settled":300,"avgClicksToSettle":9.4,"periods":{"6":274,"18":1,"24":1,"42":23,"66":1},"avgCoupledPct":76.09,"freeAtEnd":{"11":1,"13":3,"15":12,"17":32,"19":48,"21":65,"23":57,"25":40,"27":28,"29":12,"31":2},"exitsInSteadyCycle":{"18":1,"24":3,"30":3,"36":7,"42":17,"48":45,"54":198,"144":1,"204":1,"354":2,"360":10,"366":6,"372":3,"378":2,"594":1},"avgImbalance4Start":360.7,"avgImbalance4End":275.3,"benchFull":70.8},"n5 long":{"N":91,"settled":300,"avgClicksToSettle":4.6,"periods":{"6":298,"42":2},"avgCoupledPct":85.09,"freeAtEnd":{"5":1,"7":3,"9":28,"11":49,"13":96,"15":71,"17":31,"19":15,"21":5,"23":1},"exitsInSteadyCycle":{"6":2,"12":4,"18":9,"24":32,"30":42,"36":57,"42":53,"48":50,"54":49,"360":2},"avgImbalance4Start":360.7,"avgImbalance4End":279.6,"benchFull":18.3},"n5 full":{"N":91,"settled":300,"avgClicksToSettle":4.03,"periods":{"2":1,"6":299},"avgCoupledPct":89.83,"freeAtEnd":{"3":4,"5":20,"7":62,"9":99,"11":83,"13":27,"15":5},"exitsInSteadyCycle":{"6":7,"12":26,"14":1,"18":55,"24":52,"30":72,"36":48,"42":26,"48":7,"54":6},"avgImbalance4Start":360.7,"avgImbalance4End":276.7,"benchFull":2}};
+{
+const $ = id => document.getElementById(id);
+const ARM = {0: 0.05, 1: 0.5, 3: 0.866, 4: 1};
+let F, S, clicks = 0, timer = null, seen = new Map(), cyc = null, last = null, slot = new Map();
+const xy = ([q, r]) => [q + r / 2, r * 0.8660254];
+function build() {
+  stop(); F = makeFloor(+$('fn').value); S = init(F, Math.max(1, +$('sd').value || 1)); clicks = 0; seen = new Map(); cyc = null; last = null;
+  seen.set(key(S), 0); draw(true); read();
+}
+function geom() {
+  const sv = $('fl'), W = sv.clientWidth, H = sv.clientHeight, n = F.n;
+  const span = 2 * n + 1 + 2.2, u = Math.min(W / (span + 1.2), H / (span * 0.88));
+  return {W, H, u, cx: W / 2 - u * 0.6, cy: H / 2};
+}
+function draw(fresh) {
+  const sv = $('fl'); if (!sv.clientWidth) return; const g = geom(), {u, cx, cy} = g, n = F.n;
+  const R = $('rc').value, arm = ARM[R];
+  if (fresh || !sv.firstChild) {
+    let h = '';
+    F.seats.forEach(s => { const [x, y] = xy(s); h += `<circle cx="${cx + x * u}" cy="${cy + y * u}" r="${u * 0.5}" fill="#2c3136" stroke="#363c42"/>`; });
+    for (let j = 0; j < 9; j++) { const [bx, by] = benchXY(j, g); h += `<circle cx="${bx}" cy="${by}" r="${u * 0.2}" fill="none" stroke="#7fb8b8" stroke-dasharray="2 2"/>`; }
+    const [bx0, by0] = benchXY(0, g); h += `<text x="${bx0 - u * 0.3}" y="${by0 - u * 0.45}" fill="#c9ced4" font-size="${Math.max(12, u * 0.32)}" font-family="IBM Plex Sans">bench</text>`;
+    h += '<g id="cp"></g><g id="ds"></g>';
+    sv.innerHTML = h; slot = new Map();
+  }
+  // couple bonds
+  let b = '';
+  for (let a = 0; a < F.seats.length; a++) { const p = S.partner[a]; if (p > a) { const [x1, y1] = xy(F.seats[a]), [x2, y2] = xy(F.seats[p]); b += `<line x1="${cx + x1 * u}" y1="${cy + y1 * u}" x2="${cx + x2 * u}" y2="${cy + y2 * u}" stroke="#9aa1a8" stroke-width="${u * 0.5}" stroke-linecap="round" opacity=".55"/>`; } }
+  $('cp').innerHTML = b;
+  const ds = $('ds'), live = new Set();
+  const put = (id, kind, X, Y, hd, onFloor, coupled) => {
+    live.add(id); let e = slot.get(id);
+    const rad = kind === 's' ? u * 0.2 : (onFloor ? u * 0.42 : u * 0.2);
+    if (!e) { e = document.createElementNS('http://www.w3.org/2000/svg', 'g'); e.setAttribute('class', 'dz'); ds.appendChild(e); slot.set(id, e); }
+    const ang = hd == null ? 0 : -hd * 60;
+    const col = kind === 's' ? '#f0a91c' : coupled ? '#9aa1a8' : '#b9c79c';
+    const armLen = onFloor && hd != null ? arm * u : 0;
+    e.innerHTML = `<circle r="${rad}" fill="${col}" stroke="#111" stroke-width="1"/>` + (armLen ? `<g transform="rotate(${ang})"><rect x="${rad - 1}" y="${-u * 0.06}" width="${armLen + 1}" height="${u * 0.12}" rx="${u * 0.05}" fill="#f4f1e8" stroke="#111" stroke-width=".6"/></g>` : '');
+    e.style.transform = `translate(${X}px,${Y}px)`;
+  };
+  F.seats.forEach((s, i) => { const [x, y] = xy(s); put(S.who[i], S.kind[i], cx + x * u, cy + y * u, S.head[i], true, S.partner[i] >= 0); });
+  S.bench.forEach((d, j) => { const [bx, by] = benchXY(j, g); put(d.id, d.kind, bx, by, null, false, false); });
+  for (const [id, e] of slot) if (!live.has(id)) { e.remove(); slot.delete(id); }
+}
+function benchXY(j, g) { const {u, cx, cy} = g, n = F.n; const col = j % 3, row = Math.floor(j / 3); return [cx + (n + 1.2 + col * 0.5) * u, cy + (n * 0.866 - 1.2 + row * 0.5) * u]; }
+function step1() {
+  last = step(F, S, +$('rc').value, +$('sp').value); clicks++;
+  const k = key(S); if (!cyc && seen.has(k)) cyc = {at: seen.get(k), period: clicks - seen.get(k)}; else if (!cyc) seen.set(k, clicks);
+  draw(false); read();
+}
+function read() {
+  const N = F.seats.length, inC = S.partner.filter(p => p >= 0).length, c = census(S);
+  const subs = S.kind.filter(k => k === 's').length;
+  $('ck').textContent = `click ${clicks}`;
+  const rows = [
+    ['floor', `${N} seats, all filled`],
+    ['in couples', `${inC} (${inC / 2} pairs)`],
+    ['free dancers', N - inC],
+    ['this click', last ? `${last.grabs} grabbed · ${last.steps} stepped · ${last.turns} turned` : '–'],
+    ['left the canvas', last ? `${last.exits}${last.capBlocked ? ` <span class="flag bad">${last.capBlocked} held, bench full</span>` : ''}` : '–'],
+    ['substitutes on floor', subs],
+    ['total exchanges', S.exits],
+    ['arms per direction', c.c.join(' · ')],
+    ['net arm pull (squared, ×4)', c.X2 * c.X2 + 3 * c.Y * c.Y],
+    ['status', cyc ? `<span class="flag">repeating</span> every ${cyc.period} from click ${cyc.at}` : 'settling']
+  ];
+  $('out').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+}
+function stop() { clearInterval(timer); timer = null; $('play').textContent = 'Play'; }
+$('clk').onclick = step1; $('rst').onclick = build;
+$('nx').onclick = () => { $('sd').value = (+$('sd').value || 0) + 1; build(); };
+$('play').onclick = () => { if (timer) return stop(); timer = setInterval(step1, 650); $('play').textContent = 'Pause'; };
+['fn', 'rc', 'sp', 'sd'].forEach(k => $(k).onchange = build);
+const ro = new ResizeObserver(() => { if (F) draw(true); }); ro.observe($('fl'));
+const NM = {face: 'face to face', shoulder: 'one radius', long: 'long', full: 'full'};
+$('res').querySelector('tbody').innerHTML = Object.entries(RESULTS).map(([k, v]) => {
+  const [fl, arm] = k.split(' '); const p6 = v.periods['6'] || 0;
+  return `<tr class="${arm === 'shoulder' ? 'hi' : ''}"><td>${v.N}</td><td>${NM[arm]}</td><td>${v.settled} / 300</td><td>${v.avgClicksToSettle.toFixed(1)}</td><td>${v.avgCoupledPct.toFixed(1)}%</td><td>${p6} / 300</td><td>${v.benchFull.toFixed(1)}%</td><td>${v.avgImbalance4Start.toFixed(0)} → ${v.avgImbalance4End.toFixed(0)}</td></tr>`;
+}).join('');
+build();
+}
+</script>
+</body>
+</html>
