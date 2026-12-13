@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hierarchy Lab</title>
+<meta name="claude:search" content="Hierarchy Lab is an interactive number theory and geometry workbench with four small machines. Rank buckets on a square grid by exact distance from a corner, trace a spoke of the 210 wheel down through the 30, 6 and 2 wheels, see a 9-12-15 right triangle and its incircle touch at three points, and approximate square roots rung by rung as exact fractions. Dark instrument-panel look with olive read-outs; also a wheel factorization and continued fraction explorer.">
+<style>
+/* VOICE: shop bench instruments; exact counts, short labels, misses kept beside hits.
+   IDEA: four small machines on one bench, same family as Reach Dance.
+   COLOUR+TYPE: graphite body, olive LCD, amber accent; IBM Plex Sans + IBM Plex Mono. */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap');
+:root{color-scheme:light dark;--bg:light-dark(#d9dbd6,#15171a);--ink:light-dark(#1c1f22,#e7e9e4);--body:light-dark(#3a3f45,#24282d);--lcd:#b9c79c;--lcdink:#1d2614;--key:#4b5158;--amber:#f0a91c;--teal:#7fd0d0;--red:#b3261e;--mute:light-dark(#4f555c,#a7adb4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.1;margin:0 0 8px}
+.lede{margin:0;max-width:72ch;color:var(--mute)}
+section{margin-top:38px}
+.mach{background:var(--body);border-radius:22px;padding:clamp(14px,2.4vw,26px);margin-top:14px;box-shadow:0 10px 0 rgba(0,0,0,.25);color:#e7e9e4;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.mach{grid-template-columns:minmax(0,1fr)}}
+.stage{background:#1f2327;border-radius:14px;padding:10px}
+.stage svg{display:block;width:100%;height:auto;max-height:70vh;touch-action:manipulation}
+label{display:block;font-size:14px;color:#c9ced4;margin:8px 0 4px}
+select,input[type=text],input[type=number]{width:100%;font:16px 'IBM Plex Sans',sans-serif;background:#e9eee0;color:#1d2614;border:0;border-radius:10px;padding:10px 12px;min-height:44px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 12px}
+.chk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;font-size:15px;color:#e7e9e4}
+.chk input{width:22px;height:22px;accent-color:var(--amber)}
+button{font:600 15px 'IBM Plex Sans',sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--key);color:#fff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+button.go{background:var(--amber);color:#1c1300}
+select:focus,input:focus,button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lcd{background:var(--lcd);color:var(--lcdink);border-radius:12px;padding:12px 14px;box-shadow:inset 0 3px 8px rgba(0,0,0,.35);font:14px/1.5 'IBM Plex Mono',monospace;margin-top:14px;overflow-wrap:anywhere}
+.lcd table{width:100%;border-collapse:collapse}.lcd td{padding:3px 4px;border-bottom:1px solid rgba(29,38,20,.18);vertical-align:top}.lcd td:last-child{text-align:right}
+#rt td{text-align:left}
+.big{font:600 clamp(20px,3.4vw,28px) 'IBM Plex Mono',monospace}
+.legend{font-size:14px;color:#b8bec5;margin:8px 0 0}
+.note{font-size:15px;color:var(--mute);max-width:76ch;margin:6px 0 0}
+.scroll{overflow-x:auto}
+table.res{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin-top:10px}
+.res th,.res td{padding:8px 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent);text-align:right;white-space:nowrap}
+.res th{font-size:14px;color:var(--mute);font-weight:600}.res th:first-child,.res td:first-child{text-align:left}
+.find{margin:12px 0 0;padding-left:1.2em;max-width:78ch}.find li{margin:7px 0}
+.open{border:2px dashed color-mix(in srgb,var(--ink) 40%,transparent);border-radius:14px;padding:14px 18px;margin-top:14px;max-width:80ch}
+.open h3{margin:0 0 6px;font-size:18px}.open ul{margin:0;padding-left:1.2em}.open li{margin:5px 0}
+.tag{display:inline-block;font:600 13px 'IBM Plex Mono',monospace;padding:1px 7px;border-radius:4px;background:var(--amber);color:#1c1300}
+.tag.miss{background:var(--red);color:#fff}
+@media(max-width:600px){.res{font-size:14px}.res th,.res td{padding:6px 5px}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+<h1>Hierarchy Lab</h1>
+<p class="lede">Four bench machines for calibrating into the hierarchy: rank buckets from a corner, trace a wheel spoke down to the unit that built it, watch the circle walker meet the straight walker, and climb a square root one rung at a time. Every number here is an exact integer or fraction.</p>
+</header>
+<main class="band" style="padding-top:0">
+
+<section>
+<h2>1. The matching game</h2>
+<p class="note">Pick a corner. Tap seats to drop buckets. Each bucket is lettered by its squared distance from the corner, A closest. Equal distance means the same letter: a tie.</p>
+<div class="mach">
+<div class="stage"><svg id="gm" role="img" aria-label="Square canvas of seats with lettered buckets"></svg>
+<p class="legend">The amber dot is the chosen corner. Amber seats sit on a switched-on mirror line and are their own mirror image. Teal discs are buckets.</p></div>
+<div>
+<div class="opts">
+<div><label for="gn">canvas</label><select id="gn"><option value="9">9 × 9 (odd)</option><option value="12">12 × 12 (even)</option><option value="15">15 × 15 (odd)</option></select></div>
+<div><label for="gc">corner</label><select id="gc"><option value="0">top left</option><option value="1">top right</option><option value="2">bottom right</option><option value="3">bottom left</option></select></div>
+</div>
+<div class="chk" role="group" aria-label="Mirrors">
+<label><input type="checkbox" id="mV">upright mid</label><label><input type="checkbox" id="mH">level mid</label>
+<label><input type="checkbox" id="mD" checked>diagonal ╲</label><label><input type="checkbox" id="mA">diagonal ╱</label>
+</div>
+<div class="row"><button id="gclr">Clear buckets</button><button id="gsmp">Sample</button></div>
+<div class="lcd"><div class="big" id="gh"></div><table id="gt"></table></div>
+</div>
+</div>
+</section>
+
+<section>
+<h2>2. The wheel ladder</h2>
+<p class="note">The outer ring is the 210 wheel with its 48 open spokes. Pick a spoke and follow it inward: the 30 wheel, the 6 wheel, the 2 wheel. Each ring is the one inside it, copied and thinned.</p>
+<div class="mach">
+<div class="stage"><svg id="wh" viewBox="-112 -112 224 224" role="img" aria-label="Nested wheels 210, 30, 6 and 2"></svg>
+<p class="legend">Amber is the chosen spoke and its parents. Teal is its mirror partner, 210 minus the spoke.</p></div>
+<div>
+<div class="row" style="margin-top:0"><button id="wp">◀ Previous spoke</button><button class="go" id="wn">Next spoke ▶</button></div>
+<div class="lcd"><div class="big" id="wb"></div><table id="wt"></table></div>
+</div>
+</div>
+</section>
+
+<section>
+<h2>3. Two walkers</h2>
+<p class="note">The 9-12-15 triangle walks straight lines. Its inner circle, radius 3, walks the curve. They touch at exactly three points, and at each touch the radius meets the side square on.</p>
+<div class="mach">
+<div class="stage"><svg id="tw" role="img" aria-label="Right triangle with its incircle, touch points and nested smaller copies"></svg>
+<p class="legend">Amber dots are the touch points. Teal marks the tangent cuts 3, 6 and 9. Dashed outline is one step out, ×4/3.</p></div>
+<div>
+<div class="opts">
+<div><label for="tl">levels down (×⅔ each)</label><select id="tl"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<div><label for="tf">flip on the way down</label><select id="tf"><option value="1">swap the legs each level</option><option value="0">no flip</option></select></div>
+</div>
+<div class="chk"><label><input type="checkbox" id="to" checked>show one step out (×4/3)</label></div>
+<div class="lcd"><div class="big" id="tb"></div><table id="tt"></table></div>
+</div>
+</div>
+</section>
+
+<section>
+<h2>4. Root rungs</h2>
+<p class="note">Joe's rule: find the nearest square, keep what is left over, and put it over twice the root. For 88 that is 9 and 7 over 18. Repeating the same move gives the next rung, and the next.</p>
+<div class="mach">
+<div>
+<div class="opts">
+<div><label for="rn">number (whole, or a fraction like 88/7)</label><input type="text" id="rn" value="88" inputmode="text" autocomplete="off"></div>
+<div><label for="rs">which square</label><select id="rs"><option value="below">nearest below</option><option value="nearest">nearest either side</option></select></div>
+</div>
+<div class="row"><button class="go" id="rg">Climb</button></div>
+<div class="lcd"><div class="big" id="rb"></div><table id="rh"></table></div>
+</div>
+<div class="lcd" style="margin-top:0"><table id="rt"></table></div>
+</div>
+</section>
+
+<section>
+<h2>What the probes found</h2>
+<p class="note">Report only. Each line was computed exactly by the engine on this page. Hits and misses are both listed.</p>
+<div class="scroll"><table class="res" id="lad"><thead><tr><th>Wheel</th><th>Built by</th><th>Open spokes</th><th>Parent holds</th><th>Mirrored</th><th>Self-mirror seats</th><th>Widest gap</th></tr></thead><tbody></tbody></table></div>
+<ul class="find" id="finds"></ul>
+<div class="open">
+<h3>Not verified, left open</h3>
+<ul>
+<li><b>Base.</b> Everything here is read in base 10. A base 9 reading was not tried.</li>
+<li><b>The flip.</b> "Orthogonal flip" is drawn as swapping the two legs. That is this lab's reading, not a ruling.</li>
+<li><b>The spiral.</b> It starts at the centre, steps right first and turns counter-clockwise. Other spirals were not tried.</li>
+<li><b>The corner seat shared ⅔ to ⅓</b> and the ⅔ landing are not modelled.</li>
+<li><b>The cat's eye arcs.</b> No drawing was on hand, so nothing was measured.</li>
+<li><b>"The nearest 11"</b> and the square root of a KISS-6 signature need an example from Joe.</li>
+<li><b>Kick Down</b> has no definition yet, so this page does not use the name for anything.</li>
+<li><b>Joe's eight open rulings</b> from the chat seed stay open. Nothing here decides them.</li>
+</ul>
+</div>
+</section>
+</main>
+<script>
+// Hierarchy Lab engine. Exact integers and fractions only; no floats in any result.
+// Semantics marked UNVERIFIED are this lab's reading of Joseph's description, not his ruling.
+
+// ---------- fractions (BigInt) ----------
+function bgcd(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b];}return a;}
+function fr(n,d){n=BigInt(n);d=BigInt(d===undefined?1:d);if(d<0n){n=-n;d=-d;}const g=bgcd(n,d)||1n;return {n:n/g,d:d/g};}
+const fadd=(a,b)=>fr(a.n*b.d+b.n*a.d,a.d*b.d), fsub=(a,b)=>fr(a.n*b.d-b.n*a.d,a.d*b.d);
+const fmul=(a,b)=>fr(a.n*b.n,a.d*b.d), fdiv=(a,b)=>fr(a.n*b.d,a.d*b.n);
+const fstr=f=>f.d===1n?String(f.n):f.n+'/'+f.d;
+function isqrt(n){n=BigInt(n);if(n<2n)return n;let x=n,y=(x+1n)/2n;while(y<x){x=y;y=(x+n/x)/2n;}return x;}
+// Stern-Brocot word of a positive fraction, run-length coded: R9 L2 R1 ...
+function sbWord(f){let p=f.n,q=f.d,out=[],side='R';const cf=[];while(q){cf.push(p/q);[p,q]=[q,p%q];}
+  cf[cf.length-1]-=1n;for(const a of cf){if(a>0n)out.push(side+a);side=side==='R'?'L':'R';}return out.join(' ')||'root';}
+// binary read-out (dust only, never arithmetic): integer part, then `bits` fractional bits
+function binRead(f,bits){bits=bits||16;let neg=f.n<0n,n=neg?-f.n:f.n,ip=n/f.d,rem=n%f.d,s='';
+  for(let i=0;i<bits;i++){rem*=2n;s+=rem>=f.d?'1':'0';if(rem>=f.d)rem-=f.d;}return (neg?'-':'')+ip.toString(2)+'.'+s+(rem?'…':'');}
+
+// ---------- wheel ladder ----------
+const WHEELS=[2,6,30,210,2310];
+const gcd=(a,b)=>{while(b){[a,b]=[b,a%b];}return a;};
+const spokes=W=>{const s=[];for(let r=1;r<W;r++)if(gcd(r,W)===1)s.push(r);return s;};
+const gaps=W=>{const s=spokes(W);return s.map((r,i)=>i+1<s.length?s[i+1]-r:W-r+s[0]);};
+// chain of a spoke down the ladder: the unit that built it, and the one below that
+const chain=(r,W)=>WHEELS.filter(w=>w<=W).reverse().map(w=>({wheel:w,spoke:r%w}));
+
+// ---------- canvas, corners, mirrors ----------
+// seat (x,y), 0..n-1. Distances are measured seat-centre to canvas corner, squared, in quarter units.
+const CORNERS=['top left','top right','bottom right','bottom left'];
+function d2(n,c,x,y){const X=(c===1||c===2)?n-1-x:x,Y=(c===2||c===3)?n-1-y:y;return (2*X+1)**2+(2*Y+1)**2;}
+const MIRRORS={V:(n,x,y)=>[n-1-x,y],H:(n,x,y)=>[x,n-1-y],D:(n,x,y)=>[y,x],A:(n,x,y)=>[n-1-y,n-1-x]};
+const MIRROR_NAME={V:'mid-lateral, upright',H:'mid-lateral, level',D:'diagonal ╲',A:'diagonal ╱'};
+const fixedBy=(n,m,x,y)=>{const [a,b]=MIRRORS[m](n,x,y);return a===x&&b===y;};
+// rank buckets from a corner: closest first; equal distance = same rank (a tie)
+function rank(n,c,buckets){const b=buckets.map(([x,y])=>({x,y,q:d2(n,c,x,y)})).sort((p,r)=>p.q-r.q||p.y-r.y||p.x-r.x);
+  let rk=-1,last=null;for(const s of b){if(s.q!==last){rk++;last=s.q;}s.rank=rk;}return b;}
+
+// ---------- square search spiral (centre out, odd n) ----------
+// UNVERIFIED: starts at the centre, first step right, turns counter-clockwise.
+function spiral(n){const c=(n-1)/2;let x=c,y=c,dx=1,dy=0,len=1,out=[[x,y]],turns=[];
+  while(out.length<n*n){for(let rep=0;rep<2;rep++){for(let i=0;i<len&&out.length<n*n;i++){x+=dx;y+=dy;out.push([x,y]);}
+    if(out.length<n*n)turns.push(out.length-1);[dx,dy]=[dy,-dx];}len++;}
+  return {path:out,turns};}
+
+// ---------- two walkers on a right triangle (legs a along x, b along y) ----------
+function walkers(a,b,c){ // all fractions; right angle at origin
+  const two=fr(2),s=fdiv(fadd(fadd(a,b),c),two),r=fdiv(fsub(fadd(a,b),c),two);
+  const cuts={right:r,xEnd:fsub(a,r),yEnd:fsub(b,r)}; // tangent lengths from each corner
+  // touch on hypotenuse: from (a,0) go cuts.xEnd along the hypotenuse toward (0,b)
+  const t=fdiv(cuts.xEnd,c),hx=fsub(a,fmul(a,t)),hy=fmul(b,t);
+  const touch=[[r,fr(0)],[fr(0),r],[hx,hy]];
+  // 90 degree checks: (touch - centre) . side direction
+  const dots=[fmul(fsub(touch[0][0],r),fr(1)),fmul(fsub(touch[1][1],r),fr(1)),
+    fadd(fmul(fsub(hx,r),fsub(fr(0),a)),fmul(fsub(hy,r),b))];
+  return {s,r,cuts,touch,dots,perimeter:fmul(s,two),area:fmul(r,s),ratio:fdiv(s,r)};}
+
+// ---------- root rungs: N = a^2 + r, sqrt N = a + r/(2a + r/(2a + ...)) ----------
+function rootSplit(N,side){N=BigInt(N);let a=isqrt(N);if(side==='above'&&a*a!==N)a+=1n;
+  if(side==='nearest'&&a*a!==N){const up=a+1n;if(up*up-N<N-a*a)a=up;}return {a,r:N-a*a};}
+function rungs(N,k,side){const {a,r}=rootSplit(N,side);const A=fr(a),R=fr(r),out=[];let x=A;
+  for(let i=1;i<=k;i++){if(r===0n){out.push({i,x:A,miss:fr(0)});continue;}
+    x=fadd(A,fdiv(R,fadd(A,x)));out.push({i,x,miss:fsub(fmul(x,x),fr(N))});}
+  return {a,r,twoA:2n*a,rungs:out};}
+
+
+
+const RESULTS = {"ladder":[{"wheel":2,"spokes":1,"step":null,"lifted":null,"parentHolds":null,"mirror":true,"selfMirror":1,"gapsPalindrome":true,"maxGap":2,"gapHist":{"2":1}},{"wheel":6,"spokes":2,"step":3,"lifted":2,"parentHolds":true,"mirror":true,"selfMirror":0,"gapsPalindrome":true,"maxGap":4,"gapHist":{"2":1,"4":1}},{"wheel":30,"spokes":8,"step":5,"lifted":8,"parentHolds":true,"mirror":true,"selfMirror":0,"gapsPalindrome":true,"maxGap":6,"gapHist":{"2":3,"4":3,"6":2}},{"wheel":210,"spokes":48,"step":7,"lifted":48,"parentHolds":true,"mirror":true,"selfMirror":0,"gapsPalindrome":true,"maxGap":10,"gapHist":{"2":15,"4":15,"6":14,"8":2,"10":2}},{"wheel":2310,"spokes":480,"step":11,"lifted":480,"parentHolds":true,"mirror":true,"selfMirror":0,"gapsPalindrome":true,"maxGap":14,"gapHist":{"2":135,"4":135,"6":142,"8":28,"10":30,"12":8,"14":2}}],"fixed":[{"n":1,"V":1,"H":1,"D":1,"A":1,"all":1},{"n":2,"V":0,"H":0,"D":2,"A":2,"all":0},{"n":3,"V":3,"H":3,"D":3,"A":3,"all":1},{"n":8,"V":0,"H":0,"D":8,"A":8,"all":0},{"n":9,"V":9,"H":9,"D":9,"A":9,"all":1},{"n":12,"V":0,"H":0,"D":12,"A":12,"all":0},{"n":15,"V":15,"H":15,"D":15,"A":15,"all":1},{"n":40,"V":0,"H":0,"D":40,"A":40,"all":0}],"fixedRule":true,"margin":[{"n":9,"ring":32,"onAxis":8},{"n":12,"ring":44,"onAxis":4},{"n":15,"ring":56,"onAxis":8}],"spiral":[{"n":9,"turns":16,"onDiagonals":12,"off":4,"offBy":[1],"meetSteps":[1,5,9,17,25,37,49,65,81],"meetGaps":[4,4,8,8,12,12,16,16]},{"n":15,"turns":28,"onDiagonals":21,"off":7,"offBy":[1],"meetSteps":[1,5,9,17,25,37,49,65,81,101,121,145],"meetGaps":[4,4,8,8,12,12,16,16,20,20,24,24]},{"n":41,"turns":80,"onDiagonals":60,"off":20,"offBy":[1],"meetSteps":[1,5,9,17,25,37,49,65,81,101,121,145],"meetGaps":[4,4,8,8,12,12,16,16,20,20,24,24]}],"ties":[{"n":9,"seats":81,"distinct":39,"tieGroups":32,"mirrorOnly":26,"other":6,"firstOther":{"q4":50,"seats":[[3,0],[2,2],[0,3]]}},{"n":12,"seats":144,"distinct":64,"tieGroups":56,"mirrorOnly":42,"other":14,"firstOther":{"q4":50,"seats":[[3,0],[2,2],[0,3]]}},{"n":20,"seats":400,"distinct":167,"tieGroups":152,"mirrorOnly":113,"other":39,"firstOther":{"q4":50,"seats":[[3,0],[2,2],[0,3]]}},{"n":40,"seats":1600,"distinct":603,"tieGroups":579,"mirrorOnly":399,"other":180,"firstOther":{"q4":50,"seats":[[3,0],[2,2],[0,3]]}}],"walkers":[{"tri":"12-9-15","r":"3","s":"18","touch":["(3, 0)","(0, 3)","(24/5, 27/5)"],"dots":["0","0","0"],"cuts":["3","9","6"],"perimeter":"36","area":"54","ratio":"6"},{"tri":"16-12-20","r":"4","s":"24","touch":["(4, 0)","(0, 4)","(32/5, 36/5)"],"dots":["0","0","0"],"cuts":["4","12","8"],"perimeter":"48","area":"96","ratio":"6"},{"tri":"4-3-5","r":"1","s":"6","touch":["(1, 0)","(0, 1)","(8/5, 9/5)"],"dots":["0","0","0"],"cuts":["1","3","2"],"perimeter":"12","area":"6","ratio":"6"},{"tri":"12-5-13","r":"2","s":"15","touch":["(2, 0)","(0, 2)","(36/13, 50/13)"],"dots":["0","0","0"],"cuts":["2","10","3"],"perimeter":"30","area":"30","ratio":"15/2"},{"tri":"15-8-17","r":"3","s":"20","touch":["(3, 0)","(0, 3)","(75/17, 96/17)"],"dots":["0","0","0"],"cuts":["3","12","5"],"perimeter":"40","area":"60","ratio":"20/3"},{"tri":"24-7-25","r":"3","s":"28","touch":["(3, 0)","(0, 3)","(96/25, 147/25)"],"dots":["0","0","0"],"cuts":["3","21","4"],"perimeter":"56","area":"84","ratio":"28/3"}],"wayDown":{"limits":{"step":3,"radii":9,"perimeters":108,"diagonals":45},"rows":[{"level":0,"scale":"1","short":{"step":"2","r":"6","per":"72","diag":"30"}},{"level":1,"scale":"2/3","short":{"step":"4/3","r":"4","per":"48","diag":"20"}},{"level":2,"scale":"4/9","short":{"step":"8/9","r":"8/3","per":"32","diag":"40/3"}},{"level":5,"scale":"32/243","short":{"step":"64/243","r":"64/81","per":"256/27","diag":"320/81"}},{"level":39,"scale":"549755813888/4052555153018976267","short":{"step":"1099511627776/4052555153018976267","r":"1099511627776/1350851717672992089","per":"4398046511104/450283905890997363","diag":"5497558138880/1350851717672992089"}}],"note":"shortfall after level i is limit x (2/3)^(i+1); never reaches 0 in finitely many levels"},"flipTan":"7/24","flipCheck":true,"stepOut":{"scale":"4/3","r":["3","4"]},"roots":[{"N":"88","side":"below","a":"9","r":"7","twoA":"18","rungs":[{"i":1,"x":"169/18","miss":"49/324","word":"R9 L2 R1 L1 R2","bin":"1001.0110001110001110…"},{"i":2,"x":"3105/331","miss":"-343/109561","word":"R9 L2 R1 L1 R1 L2 R7 L1","bin":"1001.0110000101110011…"},{"i":3,"x":"57073/6084","miss":"2401/37015056","word":"R9 L2 R1 L1 R1 L2 R18 L1 R13","bin":"1001.0110000101111110…"},{"i":4,"x":"1049049/111829","miss":"-16807/12505725241","word":"R9 L2 R1 L1 R1 L2 R18 L2 R1 L2 R2 L1 R1 L2 R1","bin":"1001.0110000101111110…"},{"i":5,"x":"19282393/2055510","miss":"117649/4225121360100","word":"R9 L2 R1 L1 R1 L2 R18 L2 R1 L1 R1 L1 R1 L20 R11","bin":"1001.0110000101111110…"}]},{"N":"88","side":"above","a":"10","r":"-12","twoA":"20","rungs":[{"i":1,"x":"47/5","miss":"9/25","word":"R9 L2 R1","bin":"1001.0110011001100110…"},{"i":2,"x":"910/97","miss":"108/9409","word":"R9 L2 R1 L1 R1 L1 R1 L3","bin":"1001.0110000110100110…"},{"i":3,"x":"4409/470","miss":"81/220900","word":"R9 L2 R1 L1 R1 L2 R21","bin":"1001.0110000101111111…"},{"i":4,"x":"85450/9109","miss":"972/82973881","word":"R9 L2 R1 L1 R1 L2 R18 L2 R10","bin":"1001.0110000101111110…"},{"i":5,"x":"414023/44135","miss":"729/1947898225","word":"R9 L2 R1 L1 R1 L2 R18 L2 R1 L1 R1 L1 R7","bin":"1001.0110000101111110…"}]},{"N":"2","side":"below","a":"1","r":"1","twoA":"2","rungs":[{"i":1,"x":"3/2","miss":"1/4","word":"R1 L1","bin":"1.1000000000000000"},{"i":2,"x":"7/5","miss":"-1/25","word":"R1 L2 R1","bin":"1.0110011001100110…"},{"i":3,"x":"17/12","miss":"1/144","word":"R1 L2 R2 L1","bin":"1.0110101010101010…"},{"i":4,"x":"41/29","miss":"-1/841","word":"R1 L2 R2 L2 R1","bin":"1.0110100111101110…"},{"i":5,"x":"99/70","miss":"1/4900","word":"R1 L2 R2 L2 R2 L1","bin":"1.0110101000001110…"}]},{"N":"7","side":"below","a":"2","r":"3","twoA":"4","rungs":[{"i":1,"x":"11/4","miss":"9/16","word":"R2 L1 R2","bin":"10.1100000000000000"},{"i":2,"x":"50/19","miss":"-27/361","word":"R2 L1 R1 L1 R2 L1","bin":"10.1010000110101111…"},{"i":3,"x":"233/88","miss":"81/7744","word":"R2 L1 R1 L1 R5 L4","bin":"10.1010010111010001…"},{"i":4,"x":"1082/409","miss":"-243/167281","word":"R2 L1 R1 L1 R4 L1 R1 L2 R1 L2","bin":"10.1010010100111101…"},{"i":5,"x":"5027/1900","miss":"729/3610000","word":"R2 L1 R1 L1 R4 L1 R1 L1 R9 L3","bin":"10.1010010101010010…"}]}],"rootLaw":{"checkedTo":10000,"nonSquares":9900,"firstRungMissIsRsqOver4Asq":true,"alternatesHighLowHigh":true,"belowWins":4851,"aboveWins":4950,"tie":99},"fracRoot":{"of":"88/7","via":"sqrt(616)/7","a":"24","r":"40","rung":"149/42","miss":"25/1764"}};
+{
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const rows=(el,r)=>{$(el).innerHTML=r.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');};
+const q4=q=>{const f=fr(q,4);return fstr(f);};
+
+// ---------- 1. matching game ----------
+let buckets=[];
+const SAMPLE={9:[[3,0],[2,2],[0,3],[4,4],[1,0],[0,1],[7,6],[8,8]],12:[[3,0],[2,2],[0,3],[5,5],[6,6],[1,0],[10,9],[11,11]],15:[[3,0],[2,2],[0,3],[7,7],[1,0],[0,1],[12,11],[14,14]]};
+function gameDraw(){
+  const n=+$('gn').value,c=+$('gc').value,on='VHDA'.split('').filter(m=>$('m'+m).checked),sv=$('gm');
+  sv.setAttribute('viewBox',`-0.6 -0.6 ${n+1.2} ${n+1.2}`);
+  let h='',fixedCount=0;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const fx=on.some(m=>fixedBy(n,m,x,y));if(fx)fixedCount++;
+    h+=`<rect data-x="${x}" data-y="${y}" x="${x+.04}" y="${y+.04}" width=".92" height=".92" rx=".12" fill="${fx?'#8a6410':'#2c3136'}" stroke="#3a4046" stroke-width=".02" style="cursor:pointer"/>`;}
+  const L={V:[n/2,0,n/2,n],H:[0,n/2,n,n/2],D:[0,0,n,n],A:[n,0,0,n]};
+  for(const m of on){const [a,b,d,e]=L[m];h+=`<line x1="${a}" y1="${b}" x2="${d}" y2="${e}" stroke="#f0a91c" stroke-width=".05" stroke-dasharray=".18 .12" pointer-events="none"/>`;}
+  const cx=(c===1||c===2)?n:0,cy=(c===2||c===3)?n:0;h+=`<circle cx="${cx}" cy="${cy}" r=".3" fill="#f0a91c" stroke="#111" stroke-width=".04"/>`;
+  const rk=rank(n,c,buckets),fs=n>12?.5:.56;
+  for(const b of rk){h+=`<g pointer-events="none"><circle cx="${b.x+.5}" cy="${b.y+.5}" r=".4" fill="#7fd0d0" stroke="#111" stroke-width=".04"/><text x="${b.x+.5}" y="${b.y+.5+fs*.36}" text-anchor="middle" font-size="${fs}" font-weight="700" font-family="IBM Plex Mono,monospace" fill="#10201f">${String.fromCharCode(65+b.rank)}</text></g>`;}
+  sv.innerHTML=h;
+  const cnt={};rk.forEach(b=>cnt[b.rank]=(cnt[b.rank]||0)+1);const ties=rk.filter(b=>cnt[b.rank]>1).length;
+  $('gh').textContent=`${rk.length} bucket${rk.length===1?'':'s'}, ${ties} in ties`;
+  const r=[['seats on a mirror line',fixedCount+' of '+n*n]];
+  for(const b of rk)r.push([`${String.fromCharCode(65+b.rank)} · column ${b.x+1}, row ${b.y+1}`,'d² = '+q4(b.q)]);
+  if(!rk.length)r.push(['tap a seat to drop a bucket','']);
+  rows('gt',r);
+}
+$('gm').addEventListener('click',e=>{const t=e.target;if(!t.dataset||t.dataset.x===undefined)return;const x=+t.dataset.x,y=+t.dataset.y,i=buckets.findIndex(b=>b[0]===x&&b[1]===y);
+  if(i>=0)buckets.splice(i,1);else if(buckets.length<26)buckets.push([x,y]);gameDraw();});
+for(const id of ['gc','mV','mH','mD','mA'])$(id).addEventListener('change',gameDraw);
+$('gn').addEventListener('change',()=>{buckets=SAMPLE[$('gn').value].map(b=>b.slice());gameDraw();});
+$('gclr').addEventListener('click',()=>{buckets=[];gameDraw();});
+$('gsmp').addEventListener('click',()=>{buckets=SAMPLE[$('gn').value].map(b=>b.slice());gameDraw();});
+buckets=SAMPLE[9].map(b=>b.slice());gameDraw();
+
+// ---------- 2. wheel ladder ----------
+const RING=[{W:210,R:100},{W:30,R:72},{W:6,R:46},{W:2,R:22}],S210=spokes(210);let wi=S210.indexOf(11);
+const pt=(r,W,R)=>{const a=r/W*2*Math.PI;return [R*Math.sin(a),-R*Math.cos(a)];};
+function wheelDraw(){const r=S210[wi],m=210-r;let h='';
+  for(const {W,R} of RING){h+=`<circle r="${R}" fill="none" stroke="#3a4046" stroke-width="1"/>`;
+    if(W===210)for(let k=0;k<210;k++){const [x,y]=pt(k,210,R),[x2,y2]=pt(k,210,R-3);h+=`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="#4b5158" stroke-width=".5"/>`;}
+    for(const s of spokes(W)){const [x,y]=pt(s,W,R),sel=s===r%W,mir=s===m%W&&!sel;
+      h+=`<circle ${W===210?`data-s="${s}" style="cursor:pointer"`:''} cx="${x}" cy="${y}" r="${sel?4.6:W===210?2.6:3.4}" fill="${sel?'#f0a91c':mir?'#7fd0d0':'#b9c79c'}" stroke="#111" stroke-width=".5"/>`;}
+    h+=`<text x="0" y="${-R+12}" text-anchor="middle" font-size="7.5" fill="#c9ced4" font-family="IBM Plex Mono,monospace">${W}</text>`;}
+  let d='';RING.forEach(({W,R},i)=>{const [x,y]=pt(r%W,W,R);d+=(i?'L':'M')+x+' '+y;});
+  h=`<path d="${d}" fill="none" stroke="#f0a91c" stroke-width="1" opacity=".7"/>`+h;
+  $('wh').innerHTML=h;
+  $('wb').textContent='spoke '+r+' of 210';
+  const ch=chain(r,210);
+  rows('wt',[...ch.map((c,i)=>[i?`built from the ${c.wheel} wheel`:'on the 210 wheel','spoke '+c.spoke]),['mirror partner',`${m} (${r} + ${m} = 210)`],['partner on the 30 wheel','spoke '+(m%30)],['open spokes, 210 wheel','48 = 8 × 7 − 8']]);
+}
+$('wh').addEventListener('click',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s){wi=S210.indexOf(+s);wheelDraw();}});
+$('wp').addEventListener('click',()=>{wi=(wi+47)%48;wheelDraw();});$('wn').addEventListener('click',()=>{wi=(wi+1)%48;wheelDraw();});
+wheelDraw();
+
+// ---------- 3. two walkers ----------
+const num=f=>Number(f.n)/Number(f.d); // drawing only, never arithmetic
+function walkDraw(){const lv=+$('tl').value,flip=$('tf').value==='1',out=$('to').checked,sv=$('tw');
+  const M=out?16:12,N=out?12:9,pad=1.6;sv.setAttribute('viewBox',`${-pad} ${-pad} ${M+2*pad} ${N+2*pad}`);
+  const Y=y=>N-y;let h='';
+  const tri=(a,b,st,dash)=>`<path d="M0 ${Y(0)}L${a} ${Y(0)}L0 ${Y(b)}Z" fill="none" stroke="${st}" stroke-width=".09" ${dash?'stroke-dasharray=".35 .25"':''}/>`;
+  if(out){h+=tri(16,12,'#8d949b',true)+`<circle cx="4" cy="${Y(4)}" r="4" fill="none" stroke="#8d949b" stroke-width=".07" stroke-dasharray=".35 .25"/>`;}
+  let k=fr(1),last=null;
+  for(let i=0;i<=lv;i++){const sw=flip&&i%2===1,a=fmul(fr(sw?9:12),k),b=fmul(fr(sw?12:9),k),c=fmul(fr(15),k),w=walkers(a,b,c);
+    const col=i===0?'#e7e9e4':'#b9c79c';h+=tri(num(a),num(b),col,false);
+    h+=`<circle cx="${num(w.r)}" cy="${Y(num(w.r))}" r="${num(w.r)}" fill="none" stroke="${col}" stroke-width=".08"/>`;
+    for(const p of w.touch)h+=`<circle cx="${num(p[0])}" cy="${Y(num(p[1]))}" r="${i?.16:.24}" fill="#f0a91c" stroke="#111" stroke-width=".03"/>`;
+    if(i===0){const t=w.touch,lab=(x,y,s)=>`<text x="${x}" y="${Y(y)}" font-size=".78" fill="#7fd0d0" text-anchor="middle" font-family="IBM Plex Mono,monospace">${s}</text>`;
+      h+=lab(1.5,-.95,'3')+lab(7.5,-.95,'9')+lab(-.75,1.2,'3')+lab(-.75,5.7,'6')+lab(9.3,3,'9')+lab(3.2,8,'6');
+      for(const p of t)h+=`<line x1="3" y1="${Y(3)}" x2="${num(p[0])}" y2="${Y(num(p[1]))}" stroke="#f0a91c" stroke-width=".05" opacity=".7"/>`;}
+    last={i,a,b,c,w,k};k=fmul(k,fr(2,3));}
+  sv.innerHTML=h;
+  // exact totals down to this level against the limits
+  let kk=fr(1),tr=fr(0),tp=fr(0),td=fr(0);for(let i=0;i<=lv;i++){tr=fadd(tr,fmul(kk,fr(3)));tp=fadd(tp,fmul(kk,fr(36)));td=fadd(td,fmul(kk,fr(15)));kk=fmul(kk,fr(2,3));}
+  const w=last.w;$('tb').textContent=`level ${last.i}: scale ${fstr(last.k)}`;
+  rows('tt',[['sides',[last.a,last.b,last.c].map(fstr).join(' · ')],['inner radius',fstr(w.r)],['touch points',w.touch.map(p=>'('+fstr(p[0])+', '+fstr(p[1])+')').join(' ')],
+    ['square-on check (0 = 90°)',w.dots.map(fstr).join(' · ')],['tangent cuts',[w.cuts.right,w.cuts.yEnd,w.cuts.xEnd].map(fstr).join(' · ')],
+    ['perimeter ÷ circle',fstr(w.perimeter)+' ÷ '+fstr(fmul(fr(2),w.r))+'π = '+fstr(w.ratio)+'/π'],['area ÷ circle',fstr(w.area)+' ÷ '+fstr(fmul(w.r,w.r))+'π = '+fstr(w.ratio)+'/π'],
+    ['radii so far, limit 9',fstr(tr)+' (short '+fstr(fsub(fr(9),tr))+')'],['perimeters so far, limit 108',fstr(tp)+' (short '+fstr(fsub(fr(108),tp))+')'],['diagonals so far, limit 45',fstr(td)+' (short '+fstr(fsub(fr(45),td))+')'],
+    ['turn per flip','tan = 7/24, the 7-24-25']]);
+}
+for(const id of ['tl','tf','to'])$(id).addEventListener('change',walkDraw);walkDraw();
+
+// ---------- 4. root rungs ----------
+function rootRun(){const raw=$('rn').value.trim(),m=/^(\d{1,15})(?:\s*\/\s*(\d{1,15}))?$/.exec(raw);
+  if(!m||BigInt(m[1])===0n||(m[2]!==undefined&&BigInt(m[2])===0n)){$('rb').textContent='not a number I can read';rows('rh',[['type a whole number or a fraction','like 88 or 88/7']]);$('rt').innerHTML='';return;}
+  const p=BigInt(m[1]),q=m[2]===undefined?1n:BigInt(m[2]),g=fr(p,q),N=g.n*g.d,side=$('rs').value,R=rungs(N,5,side),Q=fr(g.d);
+  $('rb').textContent='√'+fstr(g);
+  const head=[];if(g.d!==1n)head.push(['fraction rule','√('+fstr(g)+') = √'+N+' ÷ '+g.d]);
+  head.push(['nearest square',R.a+'² = '+(R.a*R.a)],['left over',String(R.r)],['twice the root',String(R.twoA)]);
+  if(R.r===0n)head.push(['exact','a perfect square: no rungs needed']);
+  else head.push(['the whole ladder',`${R.a} + ${R.r}/(${R.twoA} + ${R.r}/(${R.twoA} + …))`+(g.d!==1n?' ÷ '+g.d:'')]);
+  rows('rh',head);
+  let h='';if(R.r!==0n)for(const s of R.rungs){const x=fdiv(s.x,Q),miss=fsub(fmul(x,x),g);
+    h+=`<tr><td><b>rung ${s.i}</b><br>${fstr(x)}<br>square is ${miss.n>0n?'over':'under'} by ${fstr(miss.n<0n?fr(-miss.n,miss.d):miss)}<br>word ${sbWord(x)}<br>binary ${binRead(x,16)}</td></tr>`;}
+  $('rt').innerHTML=h||'<tr><td>no rungs</td></tr>';
+}
+$('rg').addEventListener('click',rootRun);$('rs').addEventListener('change',rootRun);$('rn').addEventListener('keydown',e=>{if(e.key==='Enter')rootRun();});rootRun();
+
+// ---------- results ----------
+const R=RESULTS,yes=b=>b?'yes':'<span class="tag miss">no</span>';
+document.querySelector('#lad tbody').innerHTML=R.ladder.map(l=>`<tr><td>${l.wheel}</td><td>${l.step?`× ${l.step}, strike ${l.step}s`:'the unit'}</td><td>${l.spokes}</td><td>${l.parentHolds===null?'—':yes(l.parentHolds)}</td><td>${yes(l.mirror&&l.gapsPalindrome)}</td><td>${l.selfMirror}</td><td>${l.maxGap}</td></tr>`).join('');
+const sp=R.spiral[2],t9=R.ties[0],t40=R.ties[3],rl=R.rootLaw,hit='<span class="tag">held</span> ',miss='<span class="tag miss">miss</span> ';
+const F=[
+ hit+`<b>Every spoke knows the unit that built it.</b> All 48 spokes of 210 land on a spoke of 30, and all 480 of 2310 land on a spoke of 210. Copying the smaller wheel and striking the new prime's multiples gives the same count each time, checked two ways.`,
+ hit+`<b>The wheel mirror shares no seat.</b> Every wheel from 6 up is mirror-symmetric with gaps that read the same both ways, and no spoke is its own partner. Only the 2 wheel has a self-mirror seat.`,
+ hit+`<b>The shared seats are the fold lines.</b> For every canvas from 1 to 40: each diagonal fixes exactly n seats, corner seats included. The two mid lines fix n seats each on an odd canvas and none on an even one. One seat is fixed by all four mirrors on an odd canvas, the centre, and none on an even canvas.`,
+ hit+`<b>Odd canvases carry extra margin seats.</b> On the outer ring, 8 seats sit on a mirror line when the canvas is odd (4 corners and 4 mids) and only 4 when it is even (corners only).`,
+ hit+`<b>The spiral leaves a gap that squares do not.</b> On a ${sp.n} × ${sp.n} canvas the spiral turns ${sp.turns} times: ${sp.onDiagonals} turns land on a diagonal and ${sp.off} miss it, always by exactly one seat. That is one turn in four, the one where the spiral steps out to the next ring.`,
+ hit+`<b>The spiral meets its mirror twin on the diagonal at steps ${sp.meetSteps.slice(0,9).join(', ')}.</b> The waits between meetings are ${sp.meetGaps.slice(0,8).join(', ')}: four more seats every second meeting. The spiral and its twin can only meet on the mirror line, by definition.`,
+ miss+`<b>Ties are not always mirror partners.</b> From a corner, a seat and its diagonal mirror always tie. But on the 9 × 9 canvas ${t9.other} of ${t9.tieGroups} tie groups hold seats that are not mirrors of each other, and on 40 × 40 it is ${t40.other} of ${t40.tieGroups}. The first is at d² = 25/2: seats (4,1), (3,3) and (1,4), because 1 + 49 = 25 + 25.`,
+ hit+`<b>The two walkers check out.</b> On the 9-12-15: inner radius 3, touch points (3, 0), (0, 3) and (24/5, 27/5), all three square-on checks exactly 0, tangent cuts 3, 6, 9. One step out is ×4/3 and the radius goes 3 to 4.`,
+ hit+`<b>The 6 belongs to the whole 3-4-5 family.</b> Perimeter over circumference and area over circle area are always the same number: half the perimeter divided by the radius, over π. For 3-4-5, 9-12-15 and 12-16-20 that is 6/π. `+miss.trim()+` For 5-12-13 it is 15/2, for 8-15-17 it is 20/3, for 7-24-25 it is 28/3. The 6 is not universal.`,
+ hit+`<b>The way-down totals are limits.</b> Steps 3, radii 9, perimeters 108 and diagonals 45 are each three times the first term. After any finite number of levels the total is short by the limit times (⅔) to the next power; it never lands exactly.`,
+ hit+`<b>The flip turns by tan 7/24.</b> The angle between slope 3/4 and slope 4/3 has tangent exactly 7/24, and 7-24-25 is a right triangle.`,
+ hit+`<b>Joe's root rule, checked for all ${rl.nonSquares.toLocaleString('en-US')} non-squares up to ${rl.checkedTo.toLocaleString('en-US')}.</b> The first rung's square is always over by exactly (left over)² ÷ (twice the root)². For 88: 49/324. Rungs then alternate over, under, over.`,
+ hit+`<b>Nearest below is not always best.</b> Measuring from the square above gave a closer first rung for ${rl.aboveWins.toLocaleString('en-US')} numbers, from below for ${rl.belowWins.toLocaleString('en-US')}, and a dead tie for ${rl.tie}. For 88, below wins: 49/324 against 9/25.`,
+ hit+`<b>Fractions need nothing new.</b> √(88/7) is √616 ÷ 7. Nearest square 24², left over 40, first rung 149/42, square over by 25/1764.`];
+$('finds').innerHTML=F.map(x=>'<li>'+x+'</li>').join('');
+addEventListener('resize',()=>{});
+}
+</script>
+</body>
+</html>
